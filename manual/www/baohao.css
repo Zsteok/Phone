@@ -115,6 +115,26 @@ body {
   width: 100%;
   box-sizing: border-box;
 }
+/* Full-strip blur behind the sticky header: when the page scrolls up,
+   content passing behind the header (including the thin slit above the
+   pill) is fully blurred out — only a soft blurred shadow remains, no
+   readable content or hard edges show through. The layer extends above
+   and below the header box and fades out at its bottom edge. */
+.top::before {
+  content: "";
+  position: absolute;
+  inset: -32px 0 -40px 0;
+  background: linear-gradient(to bottom, rgba(232, 238, 248, 0.66) 52%, rgba(232, 238, 248, 0) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 52%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 52%, transparent 100%);
+  pointer-events: none;
+  z-index: -1;
+}
+:root[data-theme="dark"] .top::before {
+  background: linear-gradient(to bottom, rgba(11, 16, 32, 0.66) 52%, rgba(11, 16, 32, 0) 100%);
+}
 .nav-pill {
   display: grid;
   grid-template-columns: 1fr auto 1fr;

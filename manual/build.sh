@@ -39,7 +39,7 @@ echo "[6/6] sign"
 KSPW=$(grep '^password:' ../KEYSTORE.txt | awk '{print $2}')
 $BT/apksigner sign --ks ../baohao-release.jks --ks-key-alias baohao \
   --ks-pass "pass:$KSPW" --key-pass "pass:$KSPW" \
-  --out ../BaoHao.apk out/aligned.apk
-$BT/apksigner verify --print-certs ../BaoHao.apk | head -4
-ls -la ../BaoHao.apk
+  --out ../Ynpye.apk out/aligned.apk
+$BT/apksigner verify --print-certs ../Ynpye.apk | head -4
+ls -la ../Ynpye.apk
 echo BUILD_OK

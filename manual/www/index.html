@@ -1,11 +1,13 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="description" content="保号提醒 — 手机卡保号到期提醒，数据只存在本地" />
   <meta name="theme-color" content="#002FA7" />
   <script>
+    /* Set the theme before first paint (no flash): saved manual choice
+       (light/dark) wins, otherwise follow the system. Default: auto. */
     (function () {
       try {
         var m = localStorage.getItem("ttserd-theme");
@@ -22,11 +24,14 @@
     })();
   </script>
   <style>
+    /* Paint the canvas in the theme color immediately, before the external
+       stylesheet arrives, so a saved dark theme never flashes light. */
     html { background: #e8eef8; }
     html[data-theme="dark"] { background: #0b1020; }
   </style>
   <title>保号提醒 · TTSERD</title>
-  <link rel="stylesheet" href="baohao.css?v=1" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="baohao.css?v=2" />
 </head>
 <body>
   <div class="mesh" aria-hidden="true"></div>
@@ -34,17 +39,58 @@
 
   <header class="top">
     <nav class="nav-pill glass" aria-label="Primary">
-      <a class="brand" href="/">TTSERD</a>
+      <a class="brand" href="/" id="brandHome">TTSERD</a>
       <div class="nav-links">
         <a href="/#app" data-i18n="nav.app">App</a>
-        <a href="/baohao/" class="active" data-i18n="nav.baohao">保号</a>
-        <a href="/#contact" data-i18n="nav.contact">联系</a>
+        <a href="/baohao/" data-i18n="nav.baohao">保号</a>
+        <a href="/#contact" data-i18n="nav.contact">Contact</a>
       </div>
       <div class="nav-tools">
-        <button type="button" class="tool-btn" id="themeBtn" aria-label="Theme">◐</button>
-        <button type="button" class="tool-btn lang-toggle" id="langBtn" aria-label="Language">EN</button>
+        <button type="button" class="theme-btn" id="themeBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Theme: Auto (follow system)" title="Theme: Auto (follow system)">
+          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="M4.93 4.93l1.41 1.41"></path>
+            <path d="M17.66 17.66l1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="M6.34 17.66l-1.41 1.41"></path>
+            <path d="M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="theme-icon icon-auto" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"></path>
+          </svg>
+        </button>
+        <div class="lang" id="lang">
+        <button type="button" class="lang-btn" id="langBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
+          <svg class="globe" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M3 12h18"></path>
+            <path d="M12 3a14 14 0 0 1 0 18"></path>
+            <path d="M12 3a14 14 0 0 0 0 18"></path>
+          </svg>
+        </button>
+        </div>
       </div>
     </nav>
+    <ul class="lang-menu" id="langMenu" role="listbox" hidden>
+      <li role="option" data-lang="en" tabindex="0"><span class="flag" aria-hidden="true"><svg viewBox="0 0 60 40" width="20" height="14" focusable="false"><rect width="60" height="40" fill="#012169"/><path d="M0,0 60,40 M60,0 0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 60,40 M60,0 0,40" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v40 M0,20 h60" stroke="#fff" stroke-width="12"/><path d="M30,0 v40 M0,20 h60" stroke="#C8102E" stroke-width="6"/></svg></span> English</li>
+      <li role="option" data-lang="zh-Hant" tabindex="0"><span class="flag" aria-hidden="true"><svg viewBox="0 0 60 40" width="20" height="14" focusable="false"><rect width="60" height="40" fill="#FE0000"/><rect width="30" height="20" fill="#000095"/><g fill="#fff" transform="translate(15 10)"><circle r="3.2"/><rect x="-0.6" y="-8.2" width="1.2" height="3.4" rx="0.4" transform="rotate(0)"/><rect x="-0.6" y="-8.2" width="1.2" height="3.4" rx="0.4" transform="rotate(30)"/><rect x="-0.6" y="-8.2" width="1.2" height="3.4" rx="0.4" transform="rotate(60)"/><rect x="-0.6" y="-8.2" width="1.2" height="3.4" rx="0.4" transform="rotate(90)"/><rect x="-0.6" y="-8.2" width="1.2" height="3.4" rx="0.4" transform="rotate(120)"/><rect x="-0.6" y="-8.2" width="1.2" height="3.4" rx="0.4" transform="rotate(150)"/><rect x="-0.6" y="-8.2" width="1.2" height="3.4" rx="0.4" transform="rotate(180)"/><rect x="-0.6" y="-8.2" width="1.2" height="3.4" rx="0.4" transform="rotate(210)"/><rect x="-0.6" y="-8.2" width="1.2" height="3.4" rx="0.4" transform="rotate(240)"/><rect x="-0.6" y="-8.2" width="1.2" height="3.4" rx="0.4" transform="rotate(270)"/><rect x="-0.6" y="-8.2" width="1.2" height="3.4" rx="0.4" transform="rotate(300)"/><rect x="-0.6" y="-8.2" width="1.2" height="3.4" rx="0.4" transform="rotate(330)"/></g></svg></span> 繁體中文</li>
+      <li role="option" data-lang="ja" tabindex="0"><span class="flag" aria-hidden="true"><svg viewBox="0 0 60 40" width="20" height="14" focusable="false"><rect width="60" height="40" fill="#fff"/><circle cx="30" cy="20" r="9" fill="#BC002D"/></svg></span> 日本語</li>
+      <li role="option" data-lang="es" tabindex="0"><span class="flag" aria-hidden="true"><svg viewBox="0 0 60 40" width="20" height="14" focusable="false"><rect width="60" height="40" fill="#AA151B"/><rect y="10" width="60" height="20" fill="#F1BF00"/></svg></span> Español</li>
+      <li role="option" data-lang="fr" tabindex="0"><span class="flag" aria-hidden="true"><svg viewBox="0 0 60 40" width="20" height="14" focusable="false"><rect width="20" height="40" fill="#002395"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ED2939"/></svg></span> Français</li>
+      <li role="option" data-lang="de" tabindex="0"><span class="flag" aria-hidden="true"><svg viewBox="0 0 60 40" width="20" height="14" focusable="false"><rect width="60" height="13.34" fill="#000"/><rect y="13.34" width="60" height="13.33" fill="#DD0000"/><rect y="26.67" width="60" height="13.33" fill="#FFCE00"/></svg></span> Deutsch</li>
+    </ul>
+    <ul class="theme-menu" id="themeMenu" role="listbox" aria-label="Theme" hidden>
+      <li role="option" data-theme-pick="light" tabindex="0" aria-selected="false"><span class="theme-opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="M4.93 4.93l1.41 1.41"></path><path d="M17.66 17.66l1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="M6.34 17.66l-1.41 1.41"></path><path d="M19.07 4.93l-1.41 1.41"></path></svg></span><span data-i18n="theme.light">Light</span></li>
+      <li role="option" data-theme-pick="dark" tabindex="0" aria-selected="false"><span class="theme-opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></span><span data-i18n="theme.dark">Dark</span></li>
+      <li role="option" data-theme-pick="auto" tabindex="0" aria-selected="true"><span class="theme-opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"></path></svg></span><span data-i18n="theme.auto">Auto (follow system)</span></li>
+    </ul>
   </header>
 
   <main>
@@ -52,7 +98,7 @@
       <h1 data-i18n="title">保号提醒</h1>
       <p class="lede" data-i18n="lede">手机卡别被回收：记录每张卡的保号周期，到期前提醒你发短信、打电话或充值。</p>
       <div class="hero-actions">
-        <a class="btn primary" href="/downloads/baohao.apk" download="baohao.apk" data-i18n="downloadApp">下载安卓 App</a>
+        <a class="btn primary" href="/downloads/ynpye.apk" download="ynpye.apk" data-i18n="downloadApp">下载安卓 App</a>
         <button type="button" class="btn" id="notifyBtn" data-i18n="enableNotify">开启浏览器通知</button>
       </div>
     </section>
@@ -147,7 +193,7 @@
 
   <footer class="footer"><p>© <span id="y"></span> TTSERD · <span data-i18n="footerNote">保号提醒</span></p></footer>
 
-  <script src="core.js?v=1"></script>
-  <script src="app.js?v=1"></script>
+  <script src="core.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

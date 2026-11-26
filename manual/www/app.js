@@ -1,52 +1,17 @@
 // BaoHao reminder app — local-only storage, uses BaoHaoCore (core.js).
+// Header language switcher (6 languages, ttserd-lang) and theme switcher
+// (light/dark/auto dropdown, ttserd-theme) are ported unchanged from the
+// main TTSERD site script.js, so both pages share language + theme state.
 (function () {
   "use strict";
   var LS_KEY = "baohao-cards-v1";
-  var LS_LANG = "baohao-lang";
   var C = window.BaoHaoCore;
 
   var I18N = {
-    zh: {
-      "nav.app": "App", "nav.baohao": "保号", "nav.contact": "联系",
-      "title": "保号提醒",
-      "lede": "手机卡别被回收：记录每张卡的保号周期，到期前提醒你发短信、打电话或充值。",
-      "downloadApp": "下载安卓 App", "enableNotify": "开启浏览器通知",
-      "statTotal": "保号卡", "statSoon": "即将到期", "statOverdue": "已逾期", "statNext": "最近截止",
-      "addTitle": "添加一张卡", "editTitle": "编辑这张卡",
-      "fName": "卡名称 *", "fNamePh": "例如：移动保号卡",
-      "fPreset": "保号套餐预设", "fCarrier": "运营商",
-      "fPhone": "手机号码（可选，只存本地）",
-      "fCycle": "保号周期（天）*", "fLast": "上次保号日期 *",
-      "fRemind": "提前提醒（天）", "fAction": "保号动作", "fActionPh": "发短信 / 打电话 / 充值",
-      "fNote": "备注", "save": "保存", "cancel": "取消编辑",
-      "listTitle": "我的保号卡", "export": "导出备份", "import": "导入备份",
-      "empty": "还没有卡，先在上面添加一张吧。",
-      "aboutTitle": "说明",
-      "about1": "数据只保存在这台设备 / 这个浏览器里，不上传任何服务器。换设备前请先导出备份。",
-      "about2": "预设周期是常见保号规则的一般参考，各运营商政策会变，请以运营商最新规定为准。每张卡可以导出 .ics 日历提醒，导入手机日历后即使不开这个页面也能收到提醒。",
-      "footerNote": "保号提醒",
-      "customPreset": "自定义（手动填周期）",
-      "daysLeft": "天后到期", "daysOverdue": "天已逾期", "dueToday": "今天到期",
-      "deadline": "截止", "lastDone": "上次保号", "cycle": "周期", "remindAt": "提醒日",
-      "stateOk": "安全", "stateSoon": "即将到期", "stateOverdue": "已逾期",
-      "btnDone": "✓ 已保号", "btnEdit": "编辑", "btnDelete": "删除", "btnIcs": "日历提醒",
-      "confirmDelete": "确定删除这张卡吗？",
-      "confirmDone": "确认今天已经为这张卡保号了吗？上次保号日期会更新为今天。",
-      "alertPrefix": "⚠ 需要保号：",
-      "importOk": "导入成功", "importBad": "导入失败：文件格式不对",
-      "notifyOn": "通知已开启", "notifyDenied": "通知被浏览器拒绝了",
-      "notifyTitle": "保号提醒",
-      "icsSummary": "保号提醒：",
-      "customOpTitle": "自定义运营商",
-      "customOpHint": "预设里没有你的运营商？自己加一个，之后添加卡片时就能直接选它。自定义运营商只保存在这台设备上。",
-      "copName": "运营商名称 *", "copCycle": "保号周期（天）*", "copRemind": "提前提醒（天）",
-      "copAction": "保号动作", "copAdd": "添加运营商", "copDelete": "删除",
-      "copNeedName": "先填运营商名称和周期",
-      "confirmBtn": "再点一次确认",
-      "pageTitle": "保号提醒 · TTSERD"
-    },
     en: {
       "nav.app": "App", "nav.baohao": "Keep Number", "nav.contact": "Contact",
+      "lang.label": "Language",
+      "theme.label": "Theme", "theme.light": "Light", "theme.dark": "Dark", "theme.auto": "Auto (follow system)",
       "title": "Keep-Number Reminder",
       "lede": "Don't lose your number: track each SIM's keep-alive cycle and get reminded to text, call or top up before the deadline.",
       "downloadApp": "Download Android App", "enableNotify": "Enable browser notifications",
@@ -69,8 +34,6 @@
       "deadline": "Deadline", "lastDone": "Last done", "cycle": "Cycle", "remindAt": "Remind on",
       "stateOk": "Safe", "stateSoon": "Due soon", "stateOverdue": "Overdue",
       "btnDone": "✓ Done today", "btnEdit": "Edit", "btnDelete": "Delete", "btnIcs": "Calendar",
-      "confirmDelete": "Delete this card?",
-      "confirmDone": "Confirm you kept this number alive today? The last-action date will be set to today.",
       "alertPrefix": "⚠ Keep-alive needed: ",
       "importOk": "Import complete", "importBad": "Import failed: invalid file",
       "notifyOn": "Notifications enabled", "notifyDenied": "Notifications were blocked by the browser",
@@ -82,14 +45,232 @@
       "copAction": "Keep-alive action", "copAdd": "Add operator", "copDelete": "Delete",
       "copNeedName": "Enter an operator name and cycle first",
       "confirmBtn": "Tap again to confirm",
-      "pageTitle": "Keep-Number Reminder · TTSERD"
+      "pageTitle": "Keep-Number Reminder · TTSERD",
+      "dayUnit": "d", "joiner": ", "
+    },
+    "zh-Hant": {
+      "nav.app": "App", "nav.baohao": "保號", "nav.contact": "聯絡",
+      "lang.label": "語言",
+      "theme.label": "外觀", "theme.light": "白天", "theme.dark": "黑夜", "theme.auto": "自動（跟隨系統）",
+      "title": "保號提醒",
+      "lede": "手機卡別被回收：記錄每張卡的保號週期，到期前提醒你發短信、打電話或充值。",
+      "downloadApp": "下載安卓 App", "enableNotify": "開啟瀏覽器通知",
+      "statTotal": "保號卡", "statSoon": "即將到期", "statOverdue": "已逾期", "statNext": "最近截止",
+      "addTitle": "添加一張卡", "editTitle": "編輯這張卡",
+      "fName": "卡名稱 *", "fNamePh": "例如：移動保號卡",
+      "fPreset": "保號套餐預設", "fCarrier": "運營商",
+      "fPhone": "手機號碼（可選，只存本地）",
+      "fCycle": "保號週期（天）*", "fLast": "上次保號日期 *",
+      "fRemind": "提前提醒（天）", "fAction": "保號動作", "fActionPh": "發短信 / 打電話 / 充值",
+      "fNote": "備註", "save": "保存", "cancel": "取消編輯",
+      "listTitle": "我的保號卡", "export": "導出備份", "import": "導入備份",
+      "empty": "還沒有卡，先在上面添加一張吧。",
+      "aboutTitle": "說明",
+      "about1": "資料只保存在這台設備 / 這個瀏覽器裡，不上傳任何伺服器。換設備前請先導出備份。",
+      "about2": "預設週期是常見保號規則的一般參考，各運營商政策會變，請以運營商最新規定為準。每張卡可以導出 .ics 日曆提醒，導入手機日曆後即使不開這個頁面也能收到提醒。",
+      "footerNote": "保號提醒",
+      "customPreset": "自定義（手動填週期）",
+      "daysLeft": "天後到期", "daysOverdue": "天已逾期", "dueToday": "今天到期",
+      "deadline": "截止", "lastDone": "上次保號", "cycle": "週期", "remindAt": "提醒日",
+      "stateOk": "安全", "stateSoon": "即將到期", "stateOverdue": "已逾期",
+      "btnDone": "✓ 已保號", "btnEdit": "編輯", "btnDelete": "刪除", "btnIcs": "日曆提醒",
+      "alertPrefix": "⚠ 需要保號：",
+      "importOk": "導入成功", "importBad": "導入失敗：文件格式不對",
+      "notifyOn": "通知已開啟", "notifyDenied": "通知被瀏覽器拒絕了",
+      "notifyTitle": "保號提醒",
+      "icsSummary": "保號提醒：",
+      "customOpTitle": "自定義運營商",
+      "customOpHint": "預設裡沒有你的運營商？自己加一個，之後添加卡片時就能直接選它。自定義運營商只保存在這台設備上。",
+      "copName": "運營商名稱 *", "copCycle": "保號週期（天）*", "copRemind": "提前提醒（天）",
+      "copAction": "保號動作", "copAdd": "添加運營商", "copDelete": "刪除",
+      "copNeedName": "先填運營商名稱和週期",
+      "confirmBtn": "再點一次確認",
+      "pageTitle": "保號提醒 · TTSERD",
+      "dayUnit": " 天", "joiner": "、"
+    },
+    ja: {
+      "nav.app": "App", "nav.baohao": "番号キープ", "nav.contact": "連絡先",
+      "lang.label": "言語",
+      "theme.label": "外観", "theme.light": "ライト", "theme.dark": "ダーク", "theme.auto": "自動（システムに従う）",
+      "title": "番号キープリマインダー",
+      "lede": "SIMカードが回収されないように：各カードのキープ周期を記録し、期限前にSMS・電話・チャージをリマインドします。",
+      "downloadApp": "Androidアプリをダウンロード", "enableNotify": "ブラウザ通知を有効にする",
+      "statTotal": "カード", "statSoon": "まもなく期限", "statOverdue": "期限切れ", "statNext": "次の期限",
+      "addTitle": "カードを追加", "editTitle": "カードを編集",
+      "fName": "カード名 *", "fNamePh": "例：予備のgiffgaff",
+      "fPreset": "キーププランのプリセット", "fCarrier": "通信事業者",
+      "fPhone": "電話番号（任意・ローカルのみ保存）",
+      "fCycle": "キープ周期（日）*", "fLast": "最終キープ日 *",
+      "fRemind": "事前リマインド（日）", "fAction": "キープ方法", "fActionPh": "SMS送信 / 電話 / チャージ",
+      "fNote": "メモ", "save": "保存", "cancel": "編集をキャンセル",
+      "listTitle": "マイSIMカード", "export": "バックアップを書き出し", "import": "バックアップを読み込み",
+      "empty": "まだカードがありません。上のフォームから追加してください。",
+      "aboutTitle": "説明",
+      "about1": "データはこの端末／ブラウザ内にのみ保存され、サーバーへ送信されることはありません。端末を替える前にバックアップを書き出してください。",
+      "about2": "プリセット周期は一般的な目安です。通信事業者のポリシーは変わるため、最新情報をご確認ください。各カードは .ics カレンダーリマインドを書き出せます。",
+      "footerNote": "番号キープリマインダー",
+      "customPreset": "カスタム（周期を手入力）",
+      "daysLeft": "日後に期限", "daysOverdue": "日超過", "dueToday": "今日が期限",
+      "deadline": "期限", "lastDone": "最終キープ", "cycle": "周期", "remindAt": "リマインド日",
+      "stateOk": "安全", "stateSoon": "まもなく期限", "stateOverdue": "期限切れ",
+      "btnDone": "✓ キープ済み", "btnEdit": "編集", "btnDelete": "削除", "btnIcs": "カレンダー",
+      "alertPrefix": "⚠ キープが必要です：",
+      "importOk": "読み込み完了", "importBad": "読み込み失敗：ファイル形式が正しくありません",
+      "notifyOn": "通知が有効になりました", "notifyDenied": "通知がブラウザに拒否されました",
+      "notifyTitle": "番号キープリマインダー",
+      "icsSummary": "キープリマインド：",
+      "customOpTitle": "カスタム事業者",
+      "customOpHint": "プリセットにない事業者は自分で追加できます。追加した事業者はカード追加時に選べます。カスタム事業者はこの端末にのみ保存されます。",
+      "copName": "事業者名 *", "copCycle": "キープ周期（日）*", "copRemind": "事前リマインド（日）",
+      "copAction": "キープ方法", "copAdd": "事業者を追加", "copDelete": "削除",
+      "copNeedName": "事業者名と周期を入力してください",
+      "confirmBtn": "もう一度タップで確定",
+      "pageTitle": "番号キープリマインダー · TTSERD",
+      "dayUnit": "日", "joiner": "、"
+    },
+    es: {
+      "nav.app": "App", "nav.baohao": "Conservar número", "nav.contact": "Contacto",
+      "lang.label": "Idioma",
+      "theme.label": "Tema", "theme.light": "Claro", "theme.dark": "Oscuro", "theme.auto": "Automático (seguir el sistema)",
+      "title": "Recordatorio para conservar tu número",
+      "lede": "Que no te quiten el número: registra el ciclo de cada SIM y recibe un aviso para enviar un SMS, llamar o recargar antes de la fecha límite.",
+      "downloadApp": "Descargar la app Android", "enableNotify": "Activar notificaciones del navegador",
+      "statTotal": "Tarjetas SIM", "statSoon": "Por vencer", "statOverdue": "Vencidas", "statNext": "Próximo vencimiento",
+      "addTitle": "Añadir una tarjeta", "editTitle": "Editar esta tarjeta",
+      "fName": "Nombre de la tarjeta *", "fNamePh": "p. ej. SIM de repuesto giffgaff",
+      "fPreset": "Preajuste de plan", "fCarrier": "Operador",
+      "fPhone": "Número de teléfono (opcional, solo local)",
+      "fCycle": "Ciclo de conservación (días) *", "fLast": "Última fecha de actividad *",
+      "fRemind": "Avisar (días antes)", "fAction": "Acción de conservación", "fActionPh": "Enviar SMS / llamar / recargar",
+      "fNote": "Nota", "save": "Guardar", "cancel": "Cancelar edición",
+      "listTitle": "Mis tarjetas SIM", "export": "Exportar copia", "import": "Importar copia",
+      "empty": "Aún no hay tarjetas: añade la primera arriba.",
+      "aboutTitle": "Acerca de",
+      "about1": "Los datos se guardan solo en este dispositivo / navegador y nunca se suben a ningún servidor. Exporta una copia antes de cambiar de dispositivo.",
+      "about2": "Los ciclos preajustados son una guía general; las políticas de los operadores cambian, verifícalas siempre. Cada tarjeta puede exportar un recordatorio .ics para tu calendario.",
+      "footerNote": "Recordatorio de número",
+      "customPreset": "Personalizado (introducir el ciclo)",
+      "daysLeft": "días restantes", "daysOverdue": "días de retraso", "dueToday": "Vence hoy",
+      "deadline": "Vencimiento", "lastDone": "Última actividad", "cycle": "Ciclo", "remindAt": "Aviso el",
+      "stateOk": "Seguro", "stateSoon": "Por vencer", "stateOverdue": "Vencido",
+      "btnDone": "✓ Hecho hoy", "btnEdit": "Editar", "btnDelete": "Eliminar", "btnIcs": "Calendario",
+      "alertPrefix": "⚠ Necesita actividad: ",
+      "importOk": "Importación completada", "importBad": "Error de importación: archivo no válido",
+      "notifyOn": "Notificaciones activadas", "notifyDenied": "El navegador bloqueó las notificaciones",
+      "notifyTitle": "Recordatorio de número",
+      "icsSummary": "Recordatorio de conservación: ",
+      "customOpTitle": "Operadores personalizados",
+      "customOpHint": "¿Tu operador no está en los preajustes? Añádelo y aparecerá al crear una tarjeta. Los operadores personalizados se guardan solo en este dispositivo.",
+      "copName": "Nombre del operador *", "copCycle": "Ciclo (días) *", "copRemind": "Aviso (días antes)",
+      "copAction": "Acción", "copAdd": "Añadir operador", "copDelete": "Eliminar",
+      "copNeedName": "Introduce primero el nombre y el ciclo",
+      "confirmBtn": "Toca de nuevo para confirmar",
+      "pageTitle": "Recordatorio de número · TTSERD",
+      "dayUnit": "d", "joiner": ", "
+    },
+    fr: {
+      "nav.app": "App", "nav.baohao": "Garder le numéro", "nav.contact": "Contact",
+      "lang.label": "Langue",
+      "theme.label": "Thème", "theme.light": "Clair", "theme.dark": "Sombre", "theme.auto": "Auto (suivre le système)",
+      "title": "Rappel pour garder votre numéro",
+      "lede": "Ne perdez pas votre numéro : suivez le cycle de chaque SIM et soyez averti pour envoyer un SMS, appeler ou recharger avant l'échéance.",
+      "downloadApp": "Télécharger l'app Android", "enableNotify": "Activer les notifications du navigateur",
+      "statTotal": "Cartes SIM", "statSoon": "Bientôt dues", "statOverdue": "En retard", "statNext": "Prochaine échéance",
+      "addTitle": "Ajouter une carte", "editTitle": "Modifier cette carte",
+      "fName": "Nom de la carte *", "fNamePh": "ex. SIM giffgaff de secours",
+      "fPreset": "Préréglage du forfait", "fCarrier": "Opérateur",
+      "fPhone": "Numéro (optionnel, local uniquement)",
+      "fCycle": "Cycle de conservation (jours) *", "fLast": "Dernière action *",
+      "fRemind": "Rappel (jours avant)", "fAction": "Action de conservation", "fActionPh": "Envoyer un SMS / appeler / recharger",
+      "fNote": "Note", "save": "Enregistrer", "cancel": "Annuler la modification",
+      "listTitle": "Mes cartes SIM", "export": "Exporter une sauvegarde", "import": "Importer une sauvegarde",
+      "empty": "Aucune carte pour l'instant — ajoutez-en une ci-dessus.",
+      "aboutTitle": "À propos",
+      "about1": "Les données restent sur cet appareil / ce navigateur et ne sont jamais envoyées à un serveur. Exportez une sauvegarde avant de changer d'appareil.",
+      "about2": "Les cycles préréglés sont indicatifs ; les règles des opérateurs changent, vérifiez toujours auprès de votre opérateur. Chaque carte peut exporter un rappel .ics pour votre calendrier.",
+      "footerNote": "Rappel de numéro",
+      "customPreset": "Personnalisé (saisir le cycle)",
+      "daysLeft": "jours restants", "daysOverdue": "jours de retard", "dueToday": "Échéance aujourd'hui",
+      "deadline": "Échéance", "lastDone": "Dernière action", "cycle": "Cycle", "remindAt": "Rappel le",
+      "stateOk": "Sûr", "stateSoon": "Bientôt dû", "stateOverdue": "En retard",
+      "btnDone": "✓ Fait aujourd'hui", "btnEdit": "Modifier", "btnDelete": "Supprimer", "btnIcs": "Calendrier",
+      "alertPrefix": "⚠ Action requise : ",
+      "importOk": "Import terminé", "importBad": "Échec de l'import : fichier invalide",
+      "notifyOn": "Notifications activées", "notifyDenied": "Notifications bloquées par le navigateur",
+      "notifyTitle": "Rappel de numéro",
+      "icsSummary": "Rappel de conservation : ",
+      "customOpTitle": "Opérateurs personnalisés",
+      "customOpHint": "Votre opérateur n'est pas dans les préréglages ? Ajoutez-le et il apparaîtra lors de l'ajout d'une carte. Les opérateurs personnalisés restent sur cet appareil.",
+      "copName": "Nom de l'opérateur *", "copCycle": "Cycle (jours) *", "copRemind": "Rappel (jours avant)",
+      "copAction": "Action", "copAdd": "Ajouter l'opérateur", "copDelete": "Supprimer",
+      "copNeedName": "Saisissez d'abord un nom et un cycle",
+      "confirmBtn": "Touchez à nouveau pour confirmer",
+      "pageTitle": "Rappel de numéro · TTSERD",
+      "dayUnit": "j", "joiner": ", "
+    },
+    de: {
+      "nav.app": "App", "nav.baohao": "Nummer behalten", "nav.contact": "Kontakt",
+      "lang.label": "Sprache",
+      "theme.label": "Design", "theme.light": "Hell", "theme.dark": "Dunkel", "theme.auto": "Auto (System folgen)",
+      "title": "Erinnerung: Nummer behalten",
+      "lede": "Nummer nicht verlieren: Halte den Aktivitätszyklus jeder SIM fest und werde erinnert, vor Ablauf eine SMS zu senden, anzurufen oder aufzuladen.",
+      "downloadApp": "Android-App herunterladen", "enableNotify": "Browser-Benachrichtigungen aktivieren",
+      "statTotal": "SIM-Karten", "statSoon": "Bald fällig", "statOverdue": "Überfällig", "statNext": "Nächste Frist",
+      "addTitle": "Karte hinzufügen", "editTitle": "Diese Karte bearbeiten",
+      "fName": "Kartenname *", "fNamePh": "z. B. giffgaff Ersatz-SIM",
+      "fPreset": "Tarif-Preset", "fCarrier": "Anbieter",
+      "fPhone": "Telefonnummer (optional, nur lokal)",
+      "fCycle": "Aktivitätszyklus (Tage) *", "fLast": "Letzte Aktivität *",
+      "fRemind": "Erinnerung (Tage vorher)", "fAction": "Aktivitätsaktion", "fActionPh": "SMS senden / anrufen / aufladen",
+      "fNote": "Notiz", "save": "Speichern", "cancel": "Bearbeitung abbrechen",
+      "listTitle": "Meine SIM-Karten", "export": "Backup exportieren", "import": "Backup importieren",
+      "empty": "Noch keine Karten — füge oben deine erste hinzu.",
+      "aboutTitle": "Hinweise",
+      "about1": "Daten bleiben nur auf diesem Gerät / in diesem Browser und werden nie hochgeladen. Exportiere ein Backup, bevor du das Gerät wechselst.",
+      "about2": "Die Preset-Zyklen sind allgemeine Richtwerte; Anbieterregeln ändern sich, prüfe sie bitte beim Anbieter. Jede Karte kann eine .ics-Kalendererinnerung exportieren.",
+      "footerNote": "Nummer-Erinnerung",
+      "customPreset": "Benutzerdefiniert (Zyklus eingeben)",
+      "daysLeft": "Tage übrig", "daysOverdue": "Tage überfällig", "dueToday": "Heute fällig",
+      "deadline": "Frist", "lastDone": "Zuletzt aktiv", "cycle": "Zyklus", "remindAt": "Erinnerung am",
+      "stateOk": "Sicher", "stateSoon": "Bald fällig", "stateOverdue": "Überfällig",
+      "btnDone": "✓ Heute erledigt", "btnEdit": "Bearbeiten", "btnDelete": "Löschen", "btnIcs": "Kalender",
+      "alertPrefix": "⚠ Aktivität nötig: ",
+      "importOk": "Import abgeschlossen", "importBad": "Import fehlgeschlagen: ungültige Datei",
+      "notifyOn": "Benachrichtigungen aktiviert", "notifyDenied": "Benachrichtigungen wurden vom Browser blockiert",
+      "notifyTitle": "Nummer-Erinnerung",
+      "icsSummary": "Aktivitätserinnerung: ",
+      "customOpTitle": "Eigene Anbieter",
+      "customOpHint": "Dein Anbieter fehlt in den Presets? Füge ihn hinzu, dann erscheint er beim Anlegen einer Karte. Eigene Anbieter bleiben nur auf diesem Gerät.",
+      "copName": "Anbietername *", "copCycle": "Zyklus (Tage) *", "copRemind": "Erinnerung (Tage vorher)",
+      "copAction": "Aktion", "copAdd": "Anbieter hinzufügen", "copDelete": "Löschen",
+      "copNeedName": "Bitte zuerst Name und Zyklus eingeben",
+      "confirmBtn": "Zum Bestätigen erneut tippen",
+      "pageTitle": "Nummer-Erinnerung · TTSERD",
+      "dayUnit": "T", "joiner": ", "
     }
   };
 
-  var lang = "zh";
-  try { lang = localStorage.getItem(LS_LANG) || "zh"; } catch (e) {}
-  if (lang !== "en") lang = "zh";
-  function t(k) { return (I18N[lang] && I18N[lang][k]) || I18N.zh[k] || k; }
+  // ---- Language (ported from main site script.js) ----
+  var STORAGE_KEY = "ttserd-lang";
+  var supported = ["en", "zh-Hant", "ja", "es", "fr", "de"];
+  var btn = document.getElementById("langBtn");
+  var menu = document.getElementById("langMenu");
+  var wrap = document.getElementById("lang");
+
+  function detectLang() {
+    try {
+      var saved = localStorage.getItem(STORAGE_KEY);
+      if (saved && supported.indexOf(saved) !== -1) return saved;
+    } catch (e) {}
+    // First visit: always English (ignore browser language) — same as main site.
+    return "en";
+  }
+
+  var lang = "en";
+  function t(k) { return (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k; }
+  // Preset text fields exist in zh/en; zh-Hant uses the zh variant, all
+  // other languages fall back to English.
+  function pz(p, kind) { return lang === "zh-Hant" ? p[kind + "_zh"] : p[kind + "_en"]; }
 
   function todayStr() { return C.fmtDate(new Date()); }
   function load() {
@@ -137,27 +318,104 @@
   ["fId", "fName", "fPreset", "fCarrier", "fPhone", "fCycle", "fLast", "fRemind", "fAction", "fNote"]
     .forEach(function (id) { f[id] = document.getElementById(id); });
 
-  function applyI18n() {
-    document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
-    document.title = t("pageTitle");
+  function applyLang(code) {
+    if (supported.indexOf(code) === -1) code = "en";
+    var dict = I18N[code] || I18N.en;
+    lang = code;
+    document.documentElement.lang = code === "zh-Hant" ? "zh-Hant" : (code === "ja" ? "ja" : code);
+    var nodes = document.querySelectorAll("[data-i18n]");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var key = el.getAttribute("data-i18n");
+      if (key && dict[key] != null) el.textContent = dict[key];
+    }
+    document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
+      var k = el.getAttribute("data-i18n-ph");
+      if (dict[k] != null) el.setAttribute("placeholder", dict[k]);
+    });
+    if (dict["pageTitle"]) document.title = dict["pageTitle"];
     // If the action field still holds a preset's action text in the other
-    // language, swap it to the current language's variant.
+    // variant language, swap it to the current one.
     var curPreset = presetById(f.fPreset.value);
     if (curPreset && f.fAction.value) {
-      var other = lang === "en" ? curPreset.action_zh : curPreset.action_en;
-      var mine = lang === "en" ? curPreset.action_en : curPreset.action_zh;
-      if (f.fAction.value === other) f.fAction.value = mine;
+      var other = lang === "zh-Hant" ? curPreset.action_en : curPreset.action_zh;
+      if (f.fAction.value === other) f.fAction.value = pz(curPreset, "action");
     }
-    document.querySelectorAll("[data-i18n]").forEach(function (el) {
-      el.textContent = t(el.getAttribute("data-i18n"));
-    });
-    document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
-      el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph")));
-    });
-    document.getElementById("langBtn").textContent = lang === "en" ? "中文" : "EN";
+    var opts = document.querySelectorAll("#langMenu [data-lang]");
+    for (var j = 0; j < opts.length; j++) {
+      var opt = opts[j];
+      var on = opt.getAttribute("data-lang") === code;
+      opt.setAttribute("aria-selected", on ? "true" : "false");
+    }
+    if (btn && dict["lang.label"]) btn.setAttribute("aria-label", dict["lang.label"]);
+    try { localStorage.setItem(STORAGE_KEY, code); } catch (e) {}
+    updateThemeBtn();
     fillPresets(f.fPreset.value);
     renderCustomOps();
     render();
+  }
+
+  // Language dropdown open/close — ported from main site script.js.
+  var open = false;
+  function placeMenu() {
+    if (!menu || !btn) return;
+    var r = btn.getBoundingClientRect();
+    var mw = Math.max(220, menu.offsetWidth || 220);
+    var left = Math.min(Math.max(8, r.right - mw), window.innerWidth - mw - 8);
+    var top = Math.min(r.bottom + 8, window.innerHeight - 8);
+    menu.style.left = left + "px";
+    menu.style.top = top + "px";
+    menu.style.right = "auto";
+  }
+  function setOpen(next) {
+    open = !!next;
+    if (!menu || !btn) return;
+    if (open) {
+      menu.hidden = false;
+      menu.classList.add("is-open");
+      btn.setAttribute("aria-expanded", "true");
+      placeMenu();
+    } else {
+      menu.hidden = true;
+      menu.classList.remove("is-open");
+      btn.setAttribute("aria-expanded", "false");
+    }
+  }
+  function onPick(code) {
+    applyLang(code);
+    setOpen(false);
+  }
+  if (btn && menu) {
+    btn.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(!open);
+    });
+    menu.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var tg = e.target;
+      while (tg && tg !== menu && !(tg.getAttribute && tg.getAttribute("data-lang"))) {
+        tg = tg.parentNode;
+      }
+      if (!tg || tg === menu) return;
+      onPick(tg.getAttribute("data-lang"));
+    });
+    document.addEventListener("pointerdown", function (e) {
+      if (!open) return;
+      var tg = e.target;
+      if (btn.contains(tg) || menu.contains(tg) || (wrap && wrap.contains(tg))) return;
+      setOpen(false);
+    }, true);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") setOpen(false);
+    });
+    window.addEventListener("resize", function () {
+      if (open) placeMenu();
+    });
+    window.addEventListener("scroll", function () {
+      if (open) placeMenu();
+    }, true);
   }
 
   function fillPresets(keep) {
@@ -166,7 +424,7 @@
     allPresets().forEach(function (p) {
       var o = document.createElement("option");
       o.value = p.id;
-      o.textContent = lang === "en" ? p.name_en : p.name_zh;
+      o.textContent = pz(p, "name");
       f.fPreset.appendChild(o);
     });
     var o = document.createElement("option");
@@ -185,13 +443,13 @@
     if (!box) return;
     box.innerHTML = customOps.map(function (p) {
       return "<div class='custom-op-item'><span class='op-name'>" + esc(p.name_zh) + "</span>" +
-        "<span class='op-meta'>" + esc(p.cycle_days) + (lang === "en" ? "d" : " 天") + "</span>" +
+        "<span class='op-meta'>" + esc(p.cycle_days) + t("dayUnit") + "</span>" +
         "<button type='button' class='btn small danger' data-del-op='" + p.id + "'>" + t("copDelete") + "</button></div>";
     }).join("");
   }
   function showPresetNote() {
     var p = presetById(f.fPreset.value);
-    els.presetNote.textContent = p ? (lang === "en" ? p.note_en : p.note_zh) : "";
+    els.presetNote.textContent = p ? pz(p, "note") : "";
   }
   f.fPreset.addEventListener("change", function () {
     var p = presetById(f.fPreset.value);
@@ -199,7 +457,7 @@
       f.fCarrier.value = p.carrier || f.fCarrier.value;
       f.fCycle.value = p.cycle_days;
       if (p.remind_days) f.fRemind.value = p.remind_days;
-      f.fAction.value = lang === "en" ? p.action_en : p.action_zh;
+      f.fAction.value = pz(p, "action");
     }
     showPresetNote();
   });
@@ -226,8 +484,8 @@
     if (alerts.length) {
       els.alertBanner.hidden = false;
       els.alertBanner.textContent = t("alertPrefix") + alerts.map(function (r) {
-        return r.card.name + "（" + r.st.deadline + "）";
-      }).join("、");
+        return r.card.name + " (" + r.st.deadline + ")";
+      }).join(t("joiner"));
     } else {
       els.alertBanner.hidden = true;
       els.alertBanner.textContent = "";
@@ -253,9 +511,9 @@
         "<span class='badge " + st.state + "'>" + badge + "</span></div>" +
         "<div class='sim-body'>" + daysHtml +
         "<div class='progress'><div class='" + st.state + "' style='width:" + pct + "%'></div></div></div>" +
-        "<p class='sim-detail'>" + t("deadline") + "：" + esc(st.deadline || "—") +
-        " · " + t("lastDone") + "：" + esc(card.last_action_date) +
-        " · " + t("cycle") + "：" + esc(card.cycle_days) + (lang === "en" ? "d" : " 天") +
+        "<p class='sim-detail'>" + t("deadline") + ": " + esc(st.deadline || "—") +
+        " · " + t("lastDone") + ": " + esc(card.last_action_date) +
+        " · " + t("cycle") + ": " + esc(card.cycle_days) + t("dayUnit") +
         (card.action ? "<br>" + esc(card.action) : "") +
         (card.note ? "<br>" + esc(card.note) : "") + "</p>" +
         "<div class='sim-actions'>" +
@@ -271,7 +529,9 @@
     els.cardForm.reset();
     f.fId.value = "";
     f.fCycle.value = 30; f.fRemind.value = 7;
-    f.fLast.value = todayStr();
+    // The start (last keep-alive) date is intentionally left empty:
+    // the user sets their own initial date.
+    f.fLast.value = "";
     els.formTitle.textContent = t("addTitle");
     els.cancelEdit.hidden = true;
     fillPresets("custom");
@@ -300,21 +560,21 @@
   els.cancelEdit.addEventListener("click", resetForm);
 
   els.cardList.addEventListener("click", function (ev) {
-    var btn = ev.target.closest("button[data-act]");
-    if (!btn) return;
-    var id = btn.getAttribute("data-id");
+    var b = ev.target.closest("button[data-act]");
+    if (!b) return;
+    var id = b.getAttribute("data-id");
     var card = null;
     cards.forEach(function (c) { if (c.id === id) card = c; });
     if (!card) return;
-    var act = btn.getAttribute("data-act");
+    var act = b.getAttribute("data-act");
     if (act === "del" || act === "done") {
       // Two-step inline confirmation instead of window.confirm():
       // native confirm dialogs are blocked/suppressed in some browsers
       // and WebViews, which made the button look dead. First tap arms
       // the button, second tap within 3s executes.
-      if (btn.getAttribute("data-armed") !== "1") {
-        btn.setAttribute("data-armed", "1");
-        btn.textContent = t("confirmBtn");
+      if (b.getAttribute("data-armed") !== "1") {
+        b.setAttribute("data-armed", "1");
+        b.textContent = t("confirmBtn");
         setTimeout(function () { render(); }, 3000);
         return;
       }
@@ -428,34 +688,164 @@
     renderCustomOps();
   });
   document.getElementById("customOpList").addEventListener("click", function (ev) {
-    var btn = ev.target.closest("button[data-del-op]");
-    if (!btn) return;
-    var id = btn.getAttribute("data-del-op");
+    var b = ev.target.closest("button[data-del-op]");
+    if (!b) return;
+    var id = b.getAttribute("data-del-op");
     customOps = customOps.filter(function (p) { return p.id !== id; });
     saveOps(); fillPresets(f.fPreset.value); renderCustomOps();
   });
 
-  // Theme toggle: cycle auto -> light -> dark, shared with the main site.
-  document.getElementById("themeBtn").addEventListener("click", function () {
-    var cur = "auto";
-    try { cur = localStorage.getItem("ttserd-theme") || "auto"; } catch (e) {}
-    var next = cur === "auto" ? "light" : cur === "light" ? "dark" : "auto";
-    try { localStorage.setItem("ttserd-theme", next); } catch (e) {}
-    var dark = next === "dark" || (next === "auto" && window.matchMedia &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches);
-    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
-    document.documentElement.setAttribute("data-theme-mode", next);
-  });
-  document.getElementById("langBtn").addEventListener("click", function () {
-    lang = lang === "en" ? "zh" : "en";
-    try { localStorage.setItem(LS_LANG, lang); } catch (e) {}
-    applyI18n();
-  });
+  // ---- Theme (ported from main site script.js) ----
+  // Day / night theme: the nav button opens a dropdown (same pattern as
+  // the language menu) with three modes — light (sun), dark (moon) and
+  // auto (follow system). The mode is persisted; "auto" tracks
+  // prefers-color-scheme live.
+  var THEME_KEY = "ttserd-theme";
+  var themeBtn = document.getElementById("themeBtn");
+  var themeMenu = document.getElementById("themeMenu");
+  var themeMode = "auto";
+  try {
+    var savedTheme = localStorage.getItem(THEME_KEY);
+    if (savedTheme === "light" || savedTheme === "dark" || savedTheme === "auto") {
+      themeMode = savedTheme;
+    }
+  } catch (e) {}
+
+  function systemDark() {
+    try {
+      return !!(window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches);
+    } catch (e) { return false; }
+  }
+
+  function effectiveTheme() {
+    if (themeMode === "auto") return systemDark() ? "dark" : "light";
+    return themeMode;
+  }
+
+  function setThemeMenuSelected() {
+    if (!themeMenu) return;
+    var opts = themeMenu.querySelectorAll("[data-theme-pick]");
+    for (var i = 0; i < opts.length; i++) {
+      var sel = opts[i].getAttribute("data-theme-pick") === themeMode;
+      opts[i].setAttribute("aria-selected", sel ? "true" : "false");
+    }
+  }
+
+  function updateThemeBtn() {
+    if (!themeBtn) return;
+    var dict = I18N[lang] || I18N.en;
+    var names = {
+      light: dict["theme.light"],
+      dark: dict["theme.dark"],
+      auto: dict["theme.auto"]
+    };
+    var label = (dict["theme.label"] || "Theme") + ": " + (names[themeMode] || names.auto);
+    themeBtn.setAttribute("aria-label", label);
+    themeBtn.setAttribute("title", label);
+    if (themeMenu) themeMenu.setAttribute("aria-label", dict["theme.label"] || "Theme");
+  }
+
+  function applyTheme() {
+    var eff = effectiveTheme();
+    document.documentElement.setAttribute("data-theme", eff);
+    document.documentElement.setAttribute("data-theme-mode", themeMode);
+    var tc = document.querySelector('meta[name="theme-color"]');
+    if (tc) tc.setAttribute("content", eff === "dark" ? "#0b1020" : "#002FA7");
+    updateThemeBtn();
+    setThemeMenuSelected();
+  }
+
+  // Theme dropdown open/close — mirrors the language menu above.
+  var themeOpen = false;
+
+  function placeThemeMenu() {
+    if (!themeMenu || !themeBtn) return;
+    var r = themeBtn.getBoundingClientRect();
+    var mw = Math.max(210, themeMenu.offsetWidth || 210);
+    var left = Math.min(Math.max(8, r.right - mw), window.innerWidth - mw - 8);
+    var top = Math.min(r.bottom + 8, window.innerHeight - 8);
+    themeMenu.style.left = left + "px";
+    themeMenu.style.top = top + "px";
+    themeMenu.style.right = "auto";
+  }
+
+  function setThemeOpen(next) {
+    themeOpen = !!next;
+    if (!themeMenu || !themeBtn) return;
+    if (themeOpen) {
+      themeMenu.hidden = false;
+      themeMenu.classList.add("is-open");
+      themeBtn.setAttribute("aria-expanded", "true");
+      placeThemeMenu();
+    } else {
+      themeMenu.hidden = true;
+      themeMenu.classList.remove("is-open");
+      themeBtn.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  function onThemePick(mode) {
+    if (mode !== "light" && mode !== "dark" && mode !== "auto") return;
+    themeMode = mode;
+    try { localStorage.setItem(THEME_KEY, themeMode); } catch (e) {}
+    applyTheme();
+    setThemeOpen(false);
+  }
+
+  if (themeBtn && themeMenu) {
+    themeBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      setThemeOpen(!themeOpen);
+    });
+
+    themeMenu.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var tg = e.target;
+      while (tg && tg !== themeMenu && !(tg.getAttribute && tg.getAttribute("data-theme-pick"))) {
+        tg = tg.parentNode;
+      }
+      if (!tg || tg === themeMenu) return;
+      onThemePick(tg.getAttribute("data-theme-pick"));
+    });
+
+    document.addEventListener("pointerdown", function (e) {
+      if (!themeOpen) return;
+      var tg = e.target;
+      if (themeBtn.contains(tg) || themeMenu.contains(tg)) return;
+      setThemeOpen(false);
+    }, true);
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") setThemeOpen(false);
+    });
+
+    window.addEventListener("resize", function () {
+      if (themeOpen) placeThemeMenu();
+    });
+    window.addEventListener("scroll", function () {
+      if (themeOpen) placeThemeMenu();
+    }, true);
+  }
+
+  try {
+    var schemeMq = window.matchMedia("(prefers-color-scheme: dark)");
+    if (schemeMq) {
+      var onSchemeChange = function () { if (themeMode === "auto") applyTheme(); };
+      if (typeof schemeMq.addEventListener === "function") {
+        schemeMq.addEventListener("change", onSchemeChange);
+      } else if (typeof schemeMq.addListener === "function") {
+        schemeMq.addListener(onSchemeChange);
+      }
+    }
+  } catch (e) {}
 
   // Inside the Android app shell (https://localhost served from APK assets):
   // site navigation and the APK download button make no sense, hide/neutralize.
   if (window.location.hostname === "localhost") {
-    var dl = document.querySelector('a[href="/downloads/baohao.apk"]');
+    var dl = document.querySelector('a[href="/downloads/ynpye.apk"]');
     if (dl) dl.style.display = "none";
     document.querySelectorAll(".nav-links a").forEach(function (a) { a.style.display = "none"; });
     var brand = document.querySelector(".brand");
@@ -463,7 +853,9 @@
   }
 
   document.getElementById("y").textContent = new Date().getFullYear();
-  f.fLast.value = todayStr();
-  applyI18n();
+  // Start date stays empty on purpose — the user sets their own initial date.
+  f.fLast.value = "";
+  applyTheme();
+  applyLang(detectLang());
   maybeNotify();
 })();

@@ -1,0 +1,5 @@
+*.jks
+KEYSTORE.txt
+manual/out/
+*.apk
+*.idsig

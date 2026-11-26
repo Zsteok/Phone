@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="保号提醒 — 手机卡保号到期提醒，数据只存在本地" />
+  <meta name="theme-color" content="#002FA7" />
+  <script>
+    (function () {
+      try {
+        var m = localStorage.getItem("ttserd-theme");
+        if (m !== "light" && m !== "dark" && m !== "auto") m = "auto";
+        var dark = m === "dark" ||
+          (m === "auto" && window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        var h = document.documentElement;
+        h.setAttribute("data-theme", dark ? "dark" : "light");
+        h.setAttribute("data-theme-mode", m);
+        var tc = document.querySelector('meta[name="theme-color"]');
+        if (tc) tc.setAttribute("content", dark ? "#0b1020" : "#002FA7");
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    html { background: #e8eef8; }
+    html[data-theme="dark"] { background: #0b1020; }
+  </style>
+  <title>保号提醒 · TTSERD</title>
+  <link rel="stylesheet" href="baohao.css?v=1" />
+</head>
+<body>
+  <div class="mesh" aria-hidden="true"></div>
+  <div class="mesh mesh-2" aria-hidden="true"></div>
+
+  <header class="top">
+    <nav class="nav-pill glass" aria-label="Primary">
+      <a class="brand" href="/">TTSERD</a>
+      <div class="nav-links">
+        <a href="/#app" data-i18n="nav.app">App</a>
+        <a href="/baohao/" class="active" data-i18n="nav.baohao">保号</a>
+        <a href="/#contact" data-i18n="nav.contact">联系</a>
+      </div>
+      <div class="nav-tools">
+        <button type="button" class="tool-btn" id="themeBtn" aria-label="Theme">◐</button>
+        <button type="button" class="tool-btn lang-toggle" id="langBtn" aria-label="Language">EN</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1 data-i18n="title">保号提醒</h1>
+      <p class="lede" data-i18n="lede">手机卡别被回收：记录每张卡的保号周期，到期前提醒你发短信、打电话或充值。</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="/downloads/baohao.apk" download="baohao.apk" data-i18n="downloadApp">下载安卓 App</a>
+        <button type="button" class="btn" id="notifyBtn" data-i18n="enableNotify">开启浏览器通知</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-inner glass summary-card">
+        <div class="stat"><span class="stat-num" id="statTotal">0</span><span class="stat-label" data-i18n="statTotal">保号卡</span></div>
+        <div class="stat"><span class="stat-num warn" id="statSoon">0</span><span class="stat-label" data-i18n="statSoon">即将到期</span></div>
+        <div class="stat"><span class="stat-num danger" id="statOverdue">0</span><span class="stat-label" data-i18n="statOverdue">已逾期</span></div>
+        <div class="stat"><span class="stat-num" id="statNext">—</span><span class="stat-label" data-i18n="statNext">最近截止</span></div>
+      </div>
+    </section>
+
+    <div id="alertBanner" class="alert-banner" hidden></div>
+
+    <section class="section">
+      <div class="section-inner glass">
+        <h2 id="formTitle" data-i18n="addTitle">添加一张卡</h2>
+        <form id="cardForm" autocomplete="off">
+          <input type="hidden" id="fId" />
+          <div class="grid">
+            <label><span data-i18n="fName">卡名称 *</span>
+              <input id="fName" required maxlength="40" placeholder="例如：移动保号卡" data-i18n-ph="fNamePh" /></label>
+            <label><span data-i18n="fPreset">保号套餐预设</span>
+              <select id="fPreset"></select></label>
+            <label><span data-i18n="fCarrier">运营商</span>
+              <input id="fCarrier" maxlength="30" placeholder="中国移动 / giffgaff…" /></label>
+            <label><span data-i18n="fPhone">手机号码（可选，只存本地）</span>
+              <input id="fPhone" maxlength="24" inputmode="tel" placeholder="138…" /></label>
+            <label><span data-i18n="fCycle">保号周期（天）*</span>
+              <input id="fCycle" type="number" min="1" max="3650" required value="30" /></label>
+            <label><span data-i18n="fLast">上次保号日期 *</span>
+              <input id="fLast" type="date" required /></label>
+            <label><span data-i18n="fRemind">提前提醒（天）</span>
+              <input id="fRemind" type="number" min="0" max="365" value="7" /></label>
+            <label><span data-i18n="fAction">保号动作</span>
+              <input id="fAction" maxlength="60" placeholder="发短信 / 打电话 / 充值" data-i18n-ph="fActionPh" /></label>
+          </div>
+          <label class="full"><span data-i18n="fNote">备注</span>
+            <input id="fNote" maxlength="120" /></label>
+          <p class="muted preset-note" id="presetNote"></p>
+          <div class="form-actions">
+            <button type="submit" class="btn primary" data-i18n="save">保存</button>
+            <button type="button" class="btn" id="cancelEdit" hidden data-i18n="cancel">取消编辑</button>
+          </div>
+        </form>
+
+        <div class="custom-op">
+          <h3 data-i18n="customOpTitle">自定义运营商</h3>
+          <p class="muted" data-i18n="customOpHint">预设里没有你的运营商？自己加一个，之后添加卡片时就能直接选它。自定义运营商只保存在这台设备上。</p>
+          <div class="grid">
+            <label><span data-i18n="copName">运营商名称 *</span>
+              <input id="copName" maxlength="40" placeholder="例如：TextNow" /></label>
+            <label><span data-i18n="copCycle">保号周期（天）*</span>
+              <input id="copCycle" type="number" min="1" max="3650" value="90" /></label>
+            <label><span data-i18n="copRemind">提前提醒（天）</span>
+              <input id="copRemind" type="number" min="0" max="365" value="7" /></label>
+            <label><span data-i18n="copAction">保号动作</span>
+              <input id="copAction" maxlength="60" placeholder="发短信 / 打电话 / 充值" data-i18n-ph="fActionPh" /></label>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn" id="copAdd" data-i18n="copAdd">添加运营商</button>
+          </div>
+          <div id="customOpList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-inner glass">
+        <div class="list-head">
+          <h2 data-i18n="listTitle">我的保号卡</h2>
+          <div class="list-tools">
+            <button type="button" class="btn small" id="exportBtn" data-i18n="export">导出备份</button>
+            <label class="btn small file-label"><span data-i18n="import">导入备份</span>
+              <input type="file" id="importFile" accept="application/json" hidden /></label>
+          </div>
+        </div>
+        <div id="cardList"></div>
+        <p class="muted empty" id="emptyHint" data-i18n="empty">还没有卡，先在上面添加一张吧。</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-inner glass">
+        <h2 data-i18n="aboutTitle">说明</h2>
+        <p class="muted" data-i18n="about1">数据只保存在这台设备 / 这个浏览器里，不上传任何服务器。换设备前请先导出备份。</p>
+        <p class="muted" data-i18n="about2">预设周期是常见保号规则的一般参考，各运营商政策会变，请以运营商最新规定为准。每张卡可以导出 .ics 日历提醒，导入手机日历后即使不开这个页面也能收到提醒。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><p>© <span id="y"></span> TTSERD · <span data-i18n="footerNote">保号提醒</span></p></footer>
+
+  <script src="core.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>

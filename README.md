@@ -4,7 +4,7 @@
 
 手機卡保號到期提醒：記錄每張 SIM 卡的保號週期與上次保號日期，到期前提醒你主動發短信 / 打電話 / 充值，避免號碼被運營商回收。
 
-- 線上網頁：https://ttserd.duckdns.org/baohao/
+- 線上網頁：https://ttserd.duckdns.org/keepnumber/
 - 安卓 App：網站 App 區下載 ynpye.apk（Android 8+，約 87 KB，零權限）
 
 ## 功能

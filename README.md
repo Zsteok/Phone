@@ -1,36 +1,38 @@
-# BaoHao 保号提醒 (Keep-Number Reminder)
+# Ynpye 保號提醒 (Keep-Number Reminder)
 
-安卓 App 显示名：Ynpye（仓库：Zsteok/Phone）
+安卓 App 顯示名：Ynpye（倉庫：Zsteok/Phone）
 
-手机卡保号到期提醒：记录每张 SIM 卡的保号周期与上次保号日期，到期前提醒你主动发短信 / 打电话 / 充值，避免号码被运营商回收。
+手機卡保號到期提醒：記錄每張 SIM 卡的保號週期與上次保號日期，到期前提醒你主動發短信 / 打電話 / 充值，避免號碼被運營商回收。
 
-- 线上网页：https://ttserd.duckdns.org/baohao/
-- 安卓 App：网站 App 区下载 ynpye.apk（Android 8+，约 29 KB，零权限）
+- 線上網頁：https://ttserd.duckdns.org/baohao/
+- 安卓 App：網站 App 區下載 ynpye.apk（Android 8+，約 87 KB，零權限）
 
 ## 功能
-- 预设套餐：移动 8 元保号、国内号码 90 天主动使用、联通、电信、giffgaff（180 天 / 提前 30 天）、Google Voice（90 天）、ClubSIM、csl、美国 PayGo、自定义
-- 截止日 / 剩余天数 / 已逾期计算，状态徽标与进度条
-- 「已保号」一键把上次日期更新为今天并滚动到下一周期
-- 每张卡导出 .ics 日历提醒；全部数据 JSON 导出 / 导入备份
-- 数据只存本地（浏览器 localStorage / App 本地存储），不上传
-- UI 与 ttserd 主站一致：液态玻璃 + 白天 / 黑夜 / 自动主题，中英双语
+- 預設套餐（只有這 6 個）：giffgaff 英國（180 天 / 提前 30 天）、Vodafone 德國 CallYa（90 天）、ClubSIM 香港（180 天）、One NZ 紐西蘭預付（360 天）、Google Voice（90 天）、Talkatone（30 天）
+- 自定義運營商：預設裡沒有的運營商可自行添加（名稱 / 週期 / 提前提醒 / 保號動作，只存本地）
+- 初始日期由使用者自己設定；提前提醒天數每張卡可自定義
+- 截止日 / 剩餘天數 / 已逾期計算，狀態徽標與進度條
+- 「已保號」兩步確認，一鍵把上次日期更新為今天並滾動到下一週期
+- 每張卡導出 .ics 日曆提醒；全部數據 JSON 導出 / 導入備份
+- 數據只存本地（瀏覽器 localStorage / App 本地存儲），不上傳
+- UI 與 ttserd 主站完全一致：頂部橫幅、語言切換與白天 / 黑夜 / 自動主題下拉均與主站同款，並共用同一份語言與主題設定；六種語言（English、繁體中文、日本語、Español、Français、Deutsch），無簡體中文
 
-## 目录
-- `app-web/` — 网页与 App 共用的同一套前端（index.html / baohao.css / core.js / app.js）。core.js 是核心逻辑（预设表 + 日期计算），最初由 Pi 免费模型生成后经人工核对与修订。
-- `manual/` — Android WebView 壳与手动构建脚本（无 Gradle，aapt2/javac/d8/apksigner）。
-- `deploy.sh` — VPS 部署脚本（先备份 /var/www/html 再替换）。
-- `research-github.md` — GitHub 同类项目调研（数据模型与提醒规则参考，未复制任何 GPL/AGPL 代码）。
+## 目錄
+- `app-web/` — 網頁與 App 共用的同一套前端（index.html / baohao.css / core.js / app.js）。core.js 是核心邏輯（預設表 + 日期計算），最初由 Pi 免費模型生成後經人工核對與修訂。
+- `manual/` — Android WebView 殼與手動構建腳本（無 Gradle，aapt2/javac/d8/apksigner）。
+- `deploy.sh` — VPS 部署腳本（先備份 /var/www/html 再替換）。
+- `research-github.md` — GitHub 同類項目調研（數據模型與提醒規則參考，未複製任何 GPL/AGPL 代碼）。
 
-## 构建 App
+## 構建 App
 需要 JDK 17 + Android SDK build-tools 35：
 ```bash
-cp app-web/* manual/www/
-# 签名密钥 baohao-release.jks 与 KEYSTORE.txt 只保存在本地，不入库（见 .gitignore）
-bash manual/build.sh   # 产出 ../Ynpye.apk
+cp -r app-web/* manual/www/
+# 簽名密鑰 baohao-release.jks 與 KEYSTORE.txt 只保存在本地，不入庫（見 .gitignore）
+bash manual/build.sh   # 產出 ../Ynpye.apk
 ```
 
 ## 注意
-- 预设周期是一般参考，运营商政策会变，以官方最新条款为准；ClubSIM / csl 未核实到统一官方周期，预设为可编辑占位值。
-- 修改预设请改 `app-web/core.js` 的 PRESETS 数组，网页与 App 会同步生效（App 需重新构建）。
+- 預設週期是一般參考，運營商政策會變，以官方最新條款為準；ClubSIM 未核實到統一官方週期，預設 180 天為可編輯佔位值。
+- 修改預設請改 `app-web/core.js` 的 PRESETS 陣列，網頁與 App 會同步生效（App 需重新構建）。
 
-> 注：`app-web/fonts/inter.woff2`（Inter 可变字体，Google Fonts latin 子集，约 48 KB）为二进制文件，未随快照推送进本仓库；构建/部署时它位于 app-web/fonts/ 与 manual/www/fonts/。
+> 注：`app-web/fonts/inter.woff2`（Inter 可變字體，Google Fonts latin 子集，約 48 KB）為二進制文件，未隨快照推送進本倉庫；構建/部署時它位於 app-web/fonts/ 與 manual/www/fonts/。

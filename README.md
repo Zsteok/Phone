@@ -1,6 +1,6 @@
 # Ynpye 保號提醒 (Keep-Number Reminder)
 
-安卓 App 顯示名：Ynpye（倉庫：Zsteok/Phone）
+安卓 App 顯示名：Ynpye
 
 手機卡保號到期提醒：記錄每張 SIM 卡的保號週期與上次保號日期，到期前提醒你主動發短信 / 打電話 / 充值，避免號碼被運營商回收。
 
@@ -8,7 +8,7 @@
 - 安卓 App：網站 App 區下載 ynpye.apk（Android 8+，約 87 KB，零權限）
 
 ## 功能
-- 預設套餐（只有這 6 個）：giffgaff 英國（180 天 / 提前 30 天）、Vodafone 德國 CallYa（90 天）、ClubSIM 香港（180 天）、One NZ 紐西蘭預付（360 天）、Google Voice（90 天）、Talkatone（30 天）
+- 預設套餐：giffgaff 英國（180 天 / 提前 30 天）、Vodafone 德國 CallYa（90 天）、ClubSIM 香港（180 天）、One NZ 紐西蘭預付（360 天）、Google Voice（90 天）、Talkatone（30 天）
 - 自定義運營商：預設裡沒有的運營商可自行添加（名稱 / 週期 / 提前提醒 / 保號動作，只存本地）
 - 初始日期由使用者自己設定；提前提醒天數每張卡可自定義
 - 截止日 / 剩餘天數 / 已逾期計算，狀態徽標與進度條

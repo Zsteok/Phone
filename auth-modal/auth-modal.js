@@ -309,7 +309,8 @@
     '<input type="text" id="taSuCode" inputmode="numeric" maxlength="6">' +
     '<button type="button" class="ta-send" id="taSuSend" data-t="sendCode"></button></span></label>' +
     '<label><span data-t="password"></span><input type="password" id="taSuPassword" autocomplete="new-password"></label>' +
-    '<button type="submit" class="ta-primary" data-t="signup"></button></form>' +
+    '<button type="submit" class="ta-primary" data-t="signup"></button>' +
+    '<p class="ta-hint" data-t="hint"></p></form>' +
     '<p class="ta-msg" id="taMsg" role="status"></p></div>' +
     '<div id="taMe" hidden><h2 data-t="title"></h2>' +
     '<p class="ta-me-line"><span data-t="signedIn"></span><strong id="taMeName"></strong></p>' +

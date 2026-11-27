@@ -220,8 +220,7 @@
 
   var CSS = [
     ".ta-modal [hidden]{display:none!important}",
-    ".ta-backdrop{position:fixed;inset:0;z-index:9998;background:rgba(10,14,28,.38);",
-    "backdrop-filter:blur(8px) saturate(150%);-webkit-backdrop-filter:blur(8px) saturate(150%);",
+    ".ta-backdrop{position:fixed;inset:0;z-index:9998;background:transparent;",
     "display:flex;align-items:center;justify-content:center;padding:16px;",
     "opacity:1;transition:opacity .18s ease}",
     ".ta-backdrop[hidden]{display:none!important}",

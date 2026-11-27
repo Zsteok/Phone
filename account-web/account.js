@@ -66,6 +66,10 @@
     $("modeCode").classList.toggle("active", m === "code");
     $("liPwWrap").hidden = m !== "password";
     $("liCodeWrap").hidden = m !== "code";
+    $("liPassword").disabled = m !== "password";
+    $("liCode").disabled = m !== "code";
+    if (m === "password") { $("liCode").value = ""; }
+    else { $("liPassword").value = ""; }
     showMsg("");
   }
   $("modePw").addEventListener("click", function () { setMode("password"); });

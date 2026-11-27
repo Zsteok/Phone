@@ -398,6 +398,72 @@ class Handler(BaseHTTPRequestHandler):
                     "SameSite=Lax")]
         return self.send_json(200, {"ok": True}, headers)
 
+    # ---------- admin (/101 webmaster page; no login by owner's design) ----------
+    def handle_admin_overview(self):
+        now = int(time.time())
+        conn = db()
+        users = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+        codes = conn.execute(
+            "SELECT COUNT(*) FROM codes WHERE expires_at > ?",
+            (now,)).fetchone()[0]
+        sessions = conn.execute(
+            "SELECT COUNT(*) FROM sessions WHERE expires_at > ?",
+            (now,)).fetchone()[0]
+        conn.close()
+        return self.send_json(200, {
+            "users": users, "codes_active": codes, "sessions": sessions,
+            "data_bytes": dir_size(), "cap_bytes": CAP_BYTES,
+            "owner_email": OWNER_EMAIL, "server_time": now})
+
+    def handle_admin_users(self):
+        now = int(time.time())
+        conn = db()
+        rows = conn.execute(
+            "SELECT u.email, u.created_at, "
+            "EXISTS(SELECT 1 FROM sessions s WHERE s.email = u.email "
+            "AND s.expires_at > ?) AS online FROM users u "
+            "ORDER BY u.created_at", (now,)).fetchall()
+        conn.close()
+        return self.send_json(200, {"users": [
+            {"email": e, "created_at": c, "is_owner": e == OWNER_EMAIL,
+             "online": bool(o)} for e, c, o in rows]})
+
+    def handle_admin_codes(self):
+        conn = db()
+        rows = conn.execute(
+            "SELECT email, purpose, expires_at, attempts FROM codes "
+            "ORDER BY expires_at DESC").fetchall()
+        conn.close()
+        return self.send_json(200, {"codes": [
+            {"email": e, "purpose": p, "expires_at": x, "attempts": a}
+            for e, p, x, a in rows]})
+
+    def handle_admin_delete_user(self):
+        data = self.read_json()
+        email = (data.get("email") or "").strip().lower()
+        if not EMAIL_RE.match(email):
+            return self.send_json(400, {"error": "邮箱格式不正确"})
+        if email == OWNER_EMAIL:
+            return self.send_json(400, {"error": "站长账户不能删除"})
+        conn = db()
+        cur = conn.execute("DELETE FROM users WHERE email = ?", (email,))
+        conn.execute("DELETE FROM sessions WHERE email = ?", (email,))
+        conn.execute("DELETE FROM codes WHERE email = ?", (email,))
+        conn.commit()
+        conn.close()
+        if cur.rowcount == 0:
+            return self.send_json(404, {"error": "该用户不存在"})
+        return self.send_json(200, {"ok": True})
+
+    def handle_admin_clear_codes(self):
+        now = int(time.time())
+        conn = db()
+        cur = conn.execute(
+            "DELETE FROM codes WHERE expires_at <= ?", (now,))
+        conn.commit()
+        conn.close()
+        return self.send_json(200, {"ok": True, "cleared": cur.rowcount})
+
     # ---------- routing ----------
     def do_POST(self):
         routes = {
@@ -406,6 +472,8 @@ class Handler(BaseHTTPRequestHandler):
             "/api/auth/login-password": self.handle_login_password,
             "/api/auth/login-code": self.handle_login_code,
             "/api/auth/logout": self.handle_logout,
+            "/api/admin/delete-user": self.handle_admin_delete_user,
+            "/api/admin/clear-codes": self.handle_admin_clear_codes,
         }
         handler = routes.get(self.path.split("?")[0])
         if handler:
@@ -432,6 +500,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(403, {"error": "forbidden"})
         if path == "/healthz":
             return self.send_json(200, {"ok": True})
+        if path == "/api/admin/overview":
+            return self.handle_admin_overview()
+        if path == "/api/admin/users":
+            return self.handle_admin_users()
+        if path == "/api/admin/codes":
+            return self.handle_admin_codes()
         return self.send_json(404, {"error": "not found"})
 
 

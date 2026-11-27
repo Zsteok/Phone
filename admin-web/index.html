@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>站長後台 · TTSERD</title>
+<style>
+  :root{
+    --bg:#0b1020; --card:#141b31; --card2:#1a2340; --line:#263157;
+    --text:#e8edf9; --muted:#93a0c2; --accent:#5b8cff; --danger:#ff6473;
+    --ok:#3ecf8e;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans TC",sans-serif;
+    background:var(--bg); color:var(--text); padding:20px 16px 48px}
+  .wrap{max-width:880px; margin:0 auto}
+  h1{font-size:22px; margin:4px 0 2px}
+  .sub{color:var(--muted); font-size:13px; margin-bottom:18px}
+  h2{font-size:16px; margin:26px 0 10px}
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px}
+  .card .num{font-size:24px; font-weight:700}
+  .card .lbl{color:var(--muted); font-size:12px; margin-top:2px}
+  .links{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px}
+  .links a{display:block; background:var(--card2); border:1px solid var(--line);
+    border-radius:14px; padding:14px; color:var(--text); text-decoration:none; font-size:15px}
+  .links a small{display:block; color:var(--muted); font-size:12px; margin-top:3px}
+  .links a:active{border-color:var(--accent)}
+  table{width:100%; border-collapse:collapse; background:var(--card);
+    border:1px solid var(--line); border-radius:14px; overflow:hidden; font-size:14px}
+  th,td{padding:10px 12px; text-align:left; border-bottom:1px solid var(--line);
+    word-break:break-all}
+  th{color:var(--muted); font-weight:600; font-size:12px}
+  tr:last-child td{border-bottom:none}
+  .badge{display:inline-block; padding:1px 8px; border-radius:99px; font-size:11px;
+    background:var(--accent); color:#fff; margin-left:6px}
+  .dot{display:inline-block; width:8px; height:8px; border-radius:50%;
+    background:#55618a; margin-right:6px}
+  .dot.on{background:var(--ok)}
+  button{font:inherit; cursor:pointer; border-radius:10px; border:1px solid var(--line);
+    background:var(--card2); color:var(--text); padding:7px 14px; font-size:13px}
+  button.danger{border-color:var(--danger); color:var(--danger)}
+  button.danger.armed{background:var(--danger); color:#fff}
+  button:active{opacity:.75}
+  .bar{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+  .msg{font-size:13px; color:var(--muted); min-height:18px}
+  .msg.err{color:var(--danger)}
+  .empty{color:var(--muted); padding:16px; font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>站長後台</h1>
+  <div class="sub">TTSERD 站長專屬頁面 · <span id="clock"></span></div>
+
+  <div class="grid" id="overview">
+    <div class="card"><div class="num" id="ovUsers">–</div><div class="lbl">註冊用戶</div></div>
+    <div class="card"><div class="num" id="ovCodes">–</div><div class="lbl">有效驗證碼</div></div>
+    <div class="card"><div class="num" id="ovSessions">–</div><div class="lbl">在線會話</div></div>
+    <div class="card"><div class="num" id="ovData">–</div><div class="lbl">賬戶數據占用 / 1 GiB</div></div>
+    <div class="card"><div class="num" id="ovOwner" style="font-size:14px; padding-top:6px">–</div><div class="lbl">站長郵箱</div></div>
+  </div>
+
+  <h2>快捷入口</h2>
+  <div class="links">
+    <a href="/101/keepnumber/">保號頁面<small>直達，不用登錄</small></a>
+    <a href="/keepnumber/">保號頁面（正式）<small>需站長登錄</small></a>
+    <a href="/account/">賬戶頁<small>登錄 / 註冊</small></a>
+    <a href="/">網站首頁<small>ttserd.duckdns.org</small></a>
+    <a href="/app/">SealNotes 預覽<small>網頁版</small></a>
+    <a href="/downloads/ynpye.apk">下載 Ynpye<small>Android APK</small></a>
+    <a href="/downloads/sealnotes.apk">下載 SealNotes<small>Android APK</small></a>
+    <a href="/downloads/acnzls.apk">下載 Acnzls<small>Android APK</small></a>
+  </div>
+
+  <h2>註冊用戶</h2>
+  <div class="bar" style="margin-bottom:10px">
+    <button id="btnRefresh">重新整理</button>
+    <span class="msg" id="userMsg"></span>
+  </div>
+  <div id="userTable"></div>
+
+  <h2>驗證碼</h2>
+  <div class="bar" style="margin-bottom:10px">
+    <button id="btnClearCodes">清理過期驗證碼</button>
+    <span class="msg" id="codeMsg"></span>
+  </div>
+  <div id="codeTable"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmtTime = ts => new Date(ts * 1000).toLocaleString("zh-Hant");
+const fmtSize = b => b >= 1048576 ? (b / 1048576).toFixed(1) + " MiB"
+  : b >= 1024 ? (b / 1024).toFixed(1) + " KiB" : b + " B";
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || ("HTTP " + r.status));
+  return data;
+}
+
+async function loadOverview() {
+  const d = await api("/api/admin/overview");
+  $("ovUsers").textContent = d.users;
+  $("ovCodes").textContent = d.codes_active;
+  $("ovSessions").textContent = d.sessions;
+  $("ovData").textContent = fmtSize(d.data_bytes);
+  $("ovOwner").textContent = d.owner_email || "–";
+  $("clock").textContent = "伺服器時間 " + fmtTime(d.server_time);
+}
+
+async function loadUsers() {
+  const d = await api("/api/admin/users");
+  const box = $("userTable");
+  if (!d.users.length) { box.innerHTML = '<div class="empty">還沒有註冊用戶</div>'; return; }
+  let html = "<table><tr><th>郵箱</th><th>註冊時間</th><th>狀態</th><th></th></tr>";
+  for (const u of d.users) {
+    html += "<tr><td>" + u.email +
+      (u.is_owner ? '<span class="badge">站長</span>' : "") + "</td><td>" +
+      fmtTime(u.created_at) + '</td><td><span class="dot' +
+      (u.online ? " on" : "") + '"></span>' + (u.online ? "在線" : "離線") + "</td><td>" +
+      (u.is_owner ? "" :
+        '<button class="danger" data-del="' + u.email + '">刪除</button>') +
+      "</td></tr>";
+  }
+  box.innerHTML = html + "</table>";
+  box.querySelectorAll("[data-del]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      if (!btn.classList.contains("armed")) {
+        btn.classList.add("armed"); btn.textContent = "確認刪除？";
+        setTimeout(() => { btn.classList.remove("armed"); btn.textContent = "刪除"; }, 3000);
+        return;
+      }
+      btn.disabled = true;
+      try {
+        await api("/api/admin/delete-user", {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({email: btn.dataset.del})});
+        $("userMsg").textContent = "已刪除 " + btn.dataset.del;
+        refresh();
+      } catch (e) {
+        $("userMsg").textContent = e.message; $("userMsg").className = "msg err";
+        btn.disabled = false;
+      }
+    });
+  });
+}
+
+async function loadCodes() {
+  const d = await api("/api/admin/codes");
+  const box = $("codeTable");
+  if (!d.codes.length) { box.innerHTML = '<div class="empty">沒有驗證碼記錄</div>'; return; }
+  const now = Math.floor(Date.now() / 1000);
+  let html = "<table><tr><th>郵箱</th><th>用途</th><th>到期</th><th>已嘗試</th></tr>";
+  for (const c of d.codes) {
+    html += "<tr><td>" + c.email + "</td><td>" +
+      (c.purpose === "signup" ? "註冊" : "登錄") + "</td><td>" +
+      fmtTime(c.expires_at) + (c.expires_at <= now ? "（已過期）" : "") +
+      "</td><td>" + c.attempts + " 次</td></tr>";
+  }
+  box.innerHTML = html + "</table>";
+}
+
+async function refresh() {
+  try { await Promise.all([loadOverview(), loadUsers(), loadCodes()]); }
+  catch (e) { $("userMsg").textContent = "載入失敗：" + e.message; $("userMsg").className = "msg err"; }
+}
+
+$("btnRefresh").addEventListener("click", refresh);
+$("btnClearCodes").addEventListener("click", async () => {
+  try {
+    const d = await api("/api/admin/clear-codes", {method: "POST"});
+    $("codeMsg").textContent = "已清理 " + d.cleared + " 條過期驗證碼";
+    refresh();
+  } catch (e) { $("codeMsg").textContent = e.message; $("codeMsg").className = "msg err"; }
+});
+refresh();
+</script>
+</body>
+</html>

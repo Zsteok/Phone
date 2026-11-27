@@ -296,21 +296,20 @@
     '<div class="ta-modes">' +
     '<button type="button" class="ta-mode active" id="taModePw" data-t="modePw"></button>' +
     '<button type="button" class="ta-mode" id="taModeCode" data-t="modeCode"></button></div>' +
-    '<label><span data-t="email"></span><input type="email" id="taLiEmail" required autocomplete="email" placeholder="you@example.com"></label>' +
+    '<label><span data-t="email"></span><input type="email" id="taLiEmail" required autocomplete="email"></label>' +
     '<label id="taLiPwWrap"><span data-t="password"></span><input type="password" id="taLiPassword" autocomplete="current-password"></label>' +
     '<label id="taLiCodeWrap" hidden><span data-t="code"></span><span class="ta-code-row">' +
     '<input type="text" id="taLiCode" inputmode="numeric" maxlength="6">' +
     '<button type="button" class="ta-send" id="taLiSend" data-t="sendCode"></button></span></label>' +
     '<button type="submit" class="ta-primary" data-t="login"></button></form>' +
     '<form id="taSignupForm" autocomplete="on" hidden>' +
-    '<label><span data-t="email"></span><input type="email" id="taSuEmail" autocomplete="email" placeholder="you@example.com"></label>' +
+    '<label><span data-t="email"></span><input type="email" id="taSuEmail" autocomplete="email"></label>' +
     '<label><span data-t="username"></span><input type="text" id="taSuUsername" maxlength="20" autocomplete="nickname"></label>' +
     '<label><span data-t="code"></span><span class="ta-code-row">' +
     '<input type="text" id="taSuCode" inputmode="numeric" maxlength="6">' +
     '<button type="button" class="ta-send" id="taSuSend" data-t="sendCode"></button></span></label>' +
     '<label><span data-t="password"></span><input type="password" id="taSuPassword" autocomplete="new-password"></label>' +
-    '<button type="submit" class="ta-primary" data-t="signup"></button>' +
-    '<p class="ta-hint" data-t="hint"></p></form>' +
+    '<button type="submit" class="ta-primary" data-t="signup"></button></form>' +
     '<p class="ta-msg" id="taMsg" role="status"></p></div>' +
     '<div id="taMe" hidden><h2 data-t="title"></h2>' +
     '<p class="ta-me-line"><span data-t="signedIn"></span><strong id="taMeName"></strong></p>' +
@@ -340,11 +339,6 @@
     backdrop.querySelectorAll("[data-t]").forEach(function (el) {
       el.textContent = t(el.getAttribute("data-t"));
     });
-    $("taLiPassword").placeholder = t("passwordPh");
-    $("taSuPassword").placeholder = t("passwordPh");
-    $("taLiCode").placeholder = t("codePh");
-    $("taSuCode").placeholder = t("codePh");
-    $("taSuUsername").placeholder = t("usernamePh");
     $("taClose").setAttribute("aria-label", t("close"));
   }
 

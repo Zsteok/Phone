@@ -35,7 +35,7 @@
             <button type="button" class="mode" id="modeCode" data-t="modeCode">驗證碼登錄</button>
           </div>
           <label><span data-t="email">郵箱</span>
-            <input type="email" id="liEmail" required autocomplete="email" placeholder="you@example.com" />
+            <input type="email" id="liEmail" required autocomplete="email" />
           </label>
           <label id="liPwWrap"><span data-t="password">密碼</span>
             <input type="password" id="liPassword" autocomplete="current-password" />
@@ -52,7 +52,7 @@
         <!-- Sign up -->
         <form id="signupForm" autocomplete="on" hidden>
           <label><span data-t="email">郵箱</span>
-            <input type="email" id="suEmail" autocomplete="email" placeholder="you@example.com" />
+            <input type="email" id="suEmail" autocomplete="email" />
           </label>
           <label><span data-t="username">用戶名（選填，不填隨機生成）</span>
             <input type="text" id="suUsername" maxlength="20" autocomplete="nickname" />
@@ -67,7 +67,6 @@
             <input type="password" id="suPassword" autocomplete="new-password" />
           </label>
           <button type="submit" class="primary" data-t="signup">註冊</button>
-          <p class="hint" data-t="hint">暫不支持中國大陸公司運營的郵箱（如 QQ、163、126、新浪、阿里雲等），請使用其他郵箱註冊。</p>
         </form>
 
         <p class="msg" id="msg" role="status"></p>
@@ -85,6 +84,6 @@
       </div>
     </section>
   </main>
-  <script src="account.js?v=4"></script>
+  <script src="account.js?v=5"></script>
 </body>
 </html>

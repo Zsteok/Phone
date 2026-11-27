@@ -227,11 +227,6 @@
     document.querySelectorAll("[data-t]").forEach(function (el) {
       el.textContent = t(el.getAttribute("data-t"));
     });
-    $("liPassword").placeholder = t("passwordPh");
-    $("suPassword").placeholder = t("passwordPh");
-    $("liCode").placeholder = t("codePh");
-    $("suCode").placeholder = t("codePh");
-    $("suUsername").placeholder = t("usernamePh");
     document.documentElement.lang = lang === "zh-Hant" ? "zh-Hant" : lang;
   }
 

@@ -54,6 +54,9 @@
           <label>郵箱
             <input type="email" id="suEmail" autocomplete="email" placeholder="you@example.com" />
           </label>
+          <label>用戶名（選填，不填隨機生成）
+            <input type="text" id="suUsername" maxlength="20" autocomplete="nickname" placeholder="顯示在頭像旁邊" />
+          </label>
           <label>郵箱驗證碼
             <span class="code-row">
               <input type="text" id="suCode" inputmode="numeric" maxlength="6" placeholder="6 位數字" />
@@ -71,7 +74,8 @@
       </div>
 
       <div id="meBox" hidden>
-        <p class="me-line">已登錄：<strong id="meEmail"></strong></p>
+        <p class="me-line">已登錄：<strong id="meName"></strong></p>
+        <p class="me-line" id="meEmailLine">郵箱：<span id="meEmail"></span></p>
         <p class="me-line" id="meOwner" hidden>你是站長，可以使用網頁版保號。</p>
         <div class="me-actions">
           <a class="primary link" id="meKeep" href="/keepnumber/" hidden>前往保號頁面</a>
@@ -81,6 +85,6 @@
       </div>
     </section>
   </main>
-  <script src="account.js?v=2"></script>
+  <script src="account.js?v=3"></script>
 </body>
 </html>

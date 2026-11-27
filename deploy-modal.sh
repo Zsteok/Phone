@@ -1,0 +1,14 @@
+#!/bin/bash
+set -e
+STAGE=/home/adroot/baohao-deploy
+TS=$(date +%Y%m%d-%H%M%S)
+mkdir -p /home/adroot/site-backups
+cp /var/www/html/index.html /home/adroot/site-backups/index.html.$TS.bak
+cp /var/www/html/keepnumber/index.html /home/adroot/site-backups/keepnumber-index.html.$TS.bak
+cp /var/www/html/app-only/index.html /home/adroot/site-backups/app-only-index.html.$TS.bak
+cp $STAGE/auth-modal.js /var/www/html/auth-modal.js
+cp $STAGE/home-index.html /var/www/html/index.html
+cp $STAGE/keepnumber-index.html /var/www/html/keepnumber/index.html
+cp $STAGE/app-only-index.html /var/www/html/app-only/index.html
+chmod 644 /var/www/html/auth-modal.js /var/www/html/index.html /var/www/html/keepnumber/index.html /var/www/html/app-only/index.html
+echo MODAL_DEPLOY_OK

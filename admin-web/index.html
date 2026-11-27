@@ -116,10 +116,11 @@ async function loadUsers() {
   const d = await api("/api/admin/users");
   const box = $("userTable");
   if (!d.users.length) { box.innerHTML = '<div class="empty">還沒有註冊用戶</div>'; return; }
-  let html = "<table><tr><th>郵箱</th><th>註冊時間</th><th>狀態</th><th></th></tr>";
+  let html = "<table><tr><th>郵箱</th><th>用戶名</th><th>註冊時間</th><th>狀態</th><th></th></tr>";
   for (const u of d.users) {
     html += "<tr><td>" + u.email +
       (u.is_owner ? '<span class="badge">站長</span>' : "") + "</td><td>" +
+      (u.username || "–") + "</td><td>" +
       fmtTime(u.created_at) + '</td><td><span class="dot' +
       (u.online ? " on" : "") + '"></span>' + (u.online ? "在線" : "離線") + "</td><td>" +
       (u.is_owner ? "" :

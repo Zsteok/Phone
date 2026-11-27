@@ -35,6 +35,7 @@
     }).then(function (me) {
       $("authBox").hidden = true;
       $("meBox").hidden = false;
+      $("meName").textContent = me.username || me.email;
       $("meEmail").textContent = me.email;
       $("meOwner").hidden = !me.is_owner;
       $("meKeep").hidden = !me.is_owner;
@@ -123,6 +124,7 @@
     ev.preventDefault();
     api("/api/auth/signup", {
       email: $("suEmail").value.trim(),
+      username: $("suUsername").value.trim(),
       code: $("suCode").value.trim(),
       password: $("suPassword").value,
     }).then(function () {

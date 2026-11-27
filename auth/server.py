@@ -84,8 +84,39 @@ def init_db():
         );
         """
     )
+    # Migration: users.username (display name shown next to the avatar).
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(users)")]
+    if "username" not in cols:
+        conn.execute("ALTER TABLE users ADD COLUMN username TEXT")
+    conn.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username "
+        "ON users(username)")
+    for (email,) in conn.execute(
+            "SELECT email FROM users WHERE username IS NULL OR username=''"):
+        conn.execute(
+            "UPDATE users SET username=? WHERE email=?",
+            (gen_username(conn), email))
     conn.commit()
     conn.close()
+
+
+USERNAME_RE = re.compile(r"^\w{2,20}$", re.UNICODE)
+
+
+def gen_username(conn):
+    alphabet = string.ascii_lowercase + string.digits
+    for _ in range(20):
+        name = "user_" + "".join(secrets.choice(alphabet) for _ in range(6))
+        if not conn.execute(
+                "SELECT 1 FROM users WHERE username=?", (name,)).fetchone():
+            return name
+    return "user_" + secrets.token_hex(5)
+
+
+def username_of(conn, email):
+    row = conn.execute(
+        "SELECT username FROM users WHERE email=?", (email,)).fetchone()
+    return row[0] if row else None
 
 
 def dir_size():
@@ -315,6 +346,7 @@ class Handler(BaseHTTPRequestHandler):
         email = (data.get("email") or "").strip().lower()
         code = (data.get("code") or "").strip()
         password = data.get("password") or ""
+        username = (data.get("username") or "").strip()
         if not EMAIL_RE.match(email):
             return self.send_json(400, {"error": "邮箱格式不正确"})
         if domain_blocked(email):
@@ -322,11 +354,22 @@ class Handler(BaseHTTPRequestHandler):
                 400, {"error": "暂不支持该邮箱服务商，请换用其他邮箱"})
         if len(password) < 8:
             return self.send_json(400, {"error": "密码至少 8 位"})
+        if username and not USERNAME_RE.match(username):
+            return self.send_json(
+                400, {"error": "用户名需 2–20 个字符，可用中文、字母、数字和下划线"})
         if not cap_ok():
             return self.send_json(507, {"error": "账户数据存储已满"})
         conn = db()
         exists = conn.execute(
             "SELECT email FROM users WHERE email=?", (email,)).fetchone()
+        if not exists and username:
+            taken = conn.execute(
+                "SELECT 1 FROM users WHERE username=?",
+                (username,)).fetchone()
+            if taken:
+                conn.close()
+                return self.send_json(
+                    400, {"error": "该用户名已被占用，请换一个"})
         conn.close()
         if exists:
             return self.send_json(400, {"error": "该邮箱已注册，请直接登录"})
@@ -335,14 +378,17 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(400, {"error": err})
         salt, dk = hash_password(password)
         conn = db()
+        if not username:
+            username = gen_username(conn)
         conn.execute(
-            "INSERT INTO users VALUES (?,?,?,?)",
-            (email, salt, dk, int(time.time())))
+            "INSERT INTO users (email, pw_salt, pw_hash, created_at, username)"
+            " VALUES (?,?,?,?,?)",
+            (email, salt, dk, int(time.time()), username))
         conn.commit()
         conn.close()
         headers = self.start_session(email)
         return self.send_json(
-            200, {"ok": True, "email": email,
+            200, {"ok": True, "email": email, "username": username,
                   "is_owner": email == OWNER_EMAIL}, headers)
 
     def handle_login_password(self):
@@ -351,7 +397,7 @@ class Handler(BaseHTTPRequestHandler):
         password = data.get("password") or ""
         conn = db()
         row = conn.execute(
-            "SELECT pw_salt, pw_hash FROM users WHERE email=?",
+            "SELECT pw_salt, pw_hash, username FROM users WHERE email=?",
             (email,)).fetchone()
         conn.close()
         if not row:
@@ -361,7 +407,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(400, {"error": "邮箱或密码不正确"})
         headers = self.start_session(email)
         return self.send_json(
-            200, {"ok": True, "email": email,
+            200, {"ok": True, "email": email, "username": row[2],
                   "is_owner": email == OWNER_EMAIL}, headers)
 
     def handle_login_code(self):
@@ -370,7 +416,7 @@ class Handler(BaseHTTPRequestHandler):
         code = (data.get("code") or "").strip()
         conn = db()
         row = conn.execute(
-            "SELECT email FROM users WHERE email=?", (email,)).fetchone()
+            "SELECT username FROM users WHERE email=?", (email,)).fetchone()
         conn.close()
         if not row:
             return self.send_json(400, {"error": "该邮箱尚未注册，请先注册"})
@@ -379,7 +425,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(400, {"error": err})
         headers = self.start_session(email)
         return self.send_json(
-            200, {"ok": True, "email": email,
+            200, {"ok": True, "email": email, "username": row[0],
                   "is_owner": email == OWNER_EMAIL}, headers)
 
     def handle_logout(self):
@@ -419,14 +465,15 @@ class Handler(BaseHTTPRequestHandler):
         now = int(time.time())
         conn = db()
         rows = conn.execute(
-            "SELECT u.email, u.created_at, "
+            "SELECT u.email, u.username, u.created_at, "
             "EXISTS(SELECT 1 FROM sessions s WHERE s.email = u.email "
             "AND s.expires_at > ?) AS online FROM users u "
             "ORDER BY u.created_at", (now,)).fetchall()
         conn.close()
         return self.send_json(200, {"users": [
-            {"email": e, "created_at": c, "is_owner": e == OWNER_EMAIL,
-             "online": bool(o)} for e, c, o in rows]})
+            {"email": e, "username": un, "created_at": c,
+             "is_owner": e == OWNER_EMAIL,
+             "online": bool(o)} for e, un, c, o in rows]})
 
     def handle_admin_codes(self):
         conn = db()
@@ -487,8 +534,12 @@ class Handler(BaseHTTPRequestHandler):
             email = self.session_email()
             if not email:
                 return self.send_json(401, {"error": "not signed in"})
+            conn = db()
+            uname = username_of(conn, email)
+            conn.close()
             return self.send_json(
-                200, {"email": email, "is_owner": email == OWNER_EMAIL})
+                200, {"email": email, "username": uname,
+                      "is_owner": email == OWNER_EMAIL})
         if path == "/auth-owner":
             email = self.session_email()
             if email and email == OWNER_EMAIL:

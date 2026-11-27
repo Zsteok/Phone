@@ -21,6 +21,7 @@ from http.cookies import SimpleCookie
 
 DATA_DIR = os.environ.get("DATA_DIR", "/var/lib/ttserd-accounts")
 OWNER_EMAIL = os.environ.get("OWNER_EMAIL", "").strip().lower()
+OWNER_IP = os.environ.get("OWNER_IP", "").strip()
 PORT = int(os.environ.get("PORT", "8791"))
 CAP_BYTES = 1 * 1024 * 1024 * 1024  # 1 GiB reserved for account data
 CODE_TTL = 600          # 10 minutes
@@ -530,6 +531,23 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?")[0]
+        if path == "/api/access":
+            # Access state for the keep-number page: viewing is open to
+            # everyone; editing needs a signed-in account, except from
+            # the owner's own IP.
+            email = self.session_email()
+            uname = None
+            if email:
+                conn = db()
+                uname = username_of(conn, email)
+                conn.close()
+            return self.send_json(200, {
+                "signed_in": bool(email),
+                "email": email,
+                "username": uname,
+                "is_owner": bool(email) and email == OWNER_EMAIL,
+                "ip_exempt": bool(OWNER_IP) and self.client_ip() == OWNER_IP,
+            })
         if path == "/api/me":
             email = self.session_email()
             if not email:

@@ -22,12 +22,48 @@
 </head>
 <body>
   <main class="card">
-    <h1>網頁版保號僅站長本人使用</h1>
-    <p>保號提醒的網頁版只開放給站長本人。其他用戶請下載 Ynpye App 使用，功能相同，數據只存在你的手機裡。</p>
-    <a class="btn" href="/downloads/ynpye.apk">下載 Ynpye App</a>
-    <a class="btn ghost" href="/account/?next=/keepnumber/">站長登錄</a>
-    <p style="margin-top:20px"><a href="/" style="color:var(--muted)">← 回到首頁</a></p>
+    <h1 data-t="h">網頁版保號僅站長本人使用</h1>
+    <p data-t="body">保號提醒的網頁版只開放給站長本人。其他用戶請下載 Ynpye App 使用，功能相同，數據只存在你的手機裡。</p>
+    <a class="btn" href="/downloads/ynpye.apk" data-t="dl">下載 Ynpye App</a>
+    <a class="btn ghost" href="/account/?next=/keepnumber/" data-t="login">站長登錄</a>
+    <p style="margin-top:20px"><a href="/" style="color:var(--muted)" data-t="home">← 回到首頁</a></p>
   </main>
-  <script src="/auth-modal.js?v=2" defer></script>
+  <script>
+    (function () {
+      var I18N = {
+        en: { h: "The web keep-number page is for the site owner only",
+          body: "The web version of the keep-number reminder is only open to the site owner. Everyone else, please download the Ynpye app — same features, and your data stays on your phone.",
+          dl: "Download the Ynpye app", login: "Owner sign-in", home: "← Back to home" },
+        "zh-Hant": { h: "網頁版保號僅站長本人使用",
+          body: "保號提醒的網頁版只開放給站長本人。其他用戶請下載 Ynpye App 使用，功能相同，數據只存在你的手機裡。",
+          dl: "下載 Ynpye App", login: "站長登錄", home: "← 回到首頁" },
+        ja: { h: "ウェブ版の番号維持はサイト管理者専用です",
+          body: "番号維持リマインダーのウェブ版はサイト管理者のみ利用できます。その他の方は Ynpye アプリをダウンロードしてください。機能は同じで、データはあなたのスマホ内に保存されます。",
+          dl: "Ynpye アプリをダウンロード", login: "管理者ログイン", home: "← ホームへ戻る" },
+        es: { h: "La página web de mantener número es solo para el propietario",
+          body: "La versión web del recordatorio para mantener el número solo está abierta al propietario del sitio. Los demás, descargad la app Ynpye: mismas funciones y tus datos se quedan en tu teléfono.",
+          dl: "Descargar la app Ynpye", login: "Acceso del propietario", home: "← Volver al inicio" },
+        fr: { h: "La page web de conservation du numéro est réservée au propriétaire",
+          body: "La version web du rappel de conservation du numéro est réservée au propriétaire du site. Pour les autres, téléchargez l'app Ynpye : mêmes fonctions, et vos données restent sur votre téléphone.",
+          dl: "Télécharger l'app Ynpye", login: "Connexion du propriétaire", home: "← Retour à l'accueil" },
+        de: { h: "Die Web-Version der Nummer-Erinnerung ist nur für den Betreiber",
+          body: "Die Web-Version der Nummer-Erinnerung ist nur für den Website-Betreiber geöffnet. Alle anderen laden bitte die Ynpye-App herunter – gleiche Funktionen, und die Daten bleiben auf dem Handy.",
+          dl: "Ynpye-App herunterladen", login: "Betreiber-Anmeldung", home: "← Zurück zur Startseite" }
+      };
+      var supported = ["en", "zh-Hant", "ja", "es", "fr", "de"];
+      var lang = "en";
+      try {
+        var saved = localStorage.getItem("ttserd-lang");
+        if (saved && supported.indexOf(saved) !== -1) lang = saved;
+      } catch (e) {}
+      var dict = I18N[lang] || I18N.en;
+      document.querySelectorAll("[data-t]").forEach(function (el) {
+        var v = dict[el.getAttribute("data-t")];
+        if (v) el.textContent = v;
+      });
+      document.documentElement.lang = lang;
+    })();
+  </script>
+  <script src="/auth-modal.js?v=3" defer></script>
 </body>
 </html>

@@ -44,6 +44,7 @@
       "copAction": "Keep-alive action", "copAdd": "Add operator", "copDelete": "Delete",
       "copNeedName": "Enter an operator name and cycle first",
       "confirmBtn": "Tap again to confirm",
+      "needLogin": "Please sign in or sign up to add and edit",
       "pageTitle": "Keep-Number Reminder · TTSERD",
       "dayUnit": "d", "joiner": ", "
     },
@@ -83,6 +84,7 @@
       "copAction": "保號動作", "copAdd": "添加運營商", "copDelete": "刪除",
       "copNeedName": "先填運營商名稱和週期",
       "confirmBtn": "再點一次確認",
+      "needLogin": "請先登錄或註冊後再添加",
       "pageTitle": "保號提醒 · TTSERD",
       "dayUnit": " 天", "joiner": "、"
     },
@@ -122,6 +124,7 @@
       "copAction": "キープ方法", "copAdd": "事業者を追加", "copDelete": "削除",
       "copNeedName": "事業者名と周期を入力してください",
       "confirmBtn": "もう一度タップで確定",
+      "needLogin": "追加・編集にはログインまたは登録が必要です",
       "pageTitle": "番号キープリマインダー · TTSERD",
       "dayUnit": "日", "joiner": "、"
     },
@@ -161,6 +164,7 @@
       "copAction": "Acción", "copAdd": "Añadir operador", "copDelete": "Eliminar",
       "copNeedName": "Introduce primero el nombre y el ciclo",
       "confirmBtn": "Toca de nuevo para confirmar",
+      "needLogin": "Inicia sesión o regístrate para añadir y editar",
       "pageTitle": "Recordatorio de número · TTSERD",
       "dayUnit": "d", "joiner": ", "
     },
@@ -200,6 +204,7 @@
       "copAction": "Action", "copAdd": "Ajouter l'opérateur", "copDelete": "Supprimer",
       "copNeedName": "Saisissez d'abord un nom et un cycle",
       "confirmBtn": "Touchez à nouveau pour confirmer",
+      "needLogin": "Connectez-vous ou inscrivez-vous pour ajouter et modifier",
       "pageTitle": "Rappel de numéro · TTSERD",
       "dayUnit": "j", "joiner": ", "
     },
@@ -239,6 +244,7 @@
       "copAction": "Aktion", "copAdd": "Anbieter hinzufügen", "copDelete": "Löschen",
       "copNeedName": "Bitte zuerst Name und Zyklus eingeben",
       "confirmBtn": "Zum Bestätigen erneut tippen",
+      "needLogin": "Zum Hinzufügen und Bearbeiten bitte anmelden oder registrieren",
       "pageTitle": "Nummer-Erinnerung · TTSERD",
       "dayUnit": "T", "joiner": ", "
     }
@@ -531,8 +537,58 @@
     fillPresets("custom");
   }
 
+  // ---- Access gate ----------------------------------------------------
+  // Viewing is open to everyone. Adding/editing needs a signed-in
+  // account — except from the owner's own IP (server-reported) and
+  // inside the Android app (hostname localhost, fully local).
+  var access = { signed_in: false, ip_exempt: false };
+  var inApp = window.location.hostname === "localhost";
+  function canUse() { return inApp || access.signed_in || access.ip_exempt; }
+  function fetchAccess() {
+    if (inApp) return Promise.resolve(access);
+    return fetch("/api/access", { credentials: "same-origin" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j) access = j; return access; })
+      .catch(function () { return access; });
+  }
+  var gateToast = null, gateTimer = null, authWatch = null;
+  function showGateToast() {
+    if (!gateToast) {
+      gateToast = document.createElement("div");
+      gateToast.style.cssText = "position:fixed;left:50%;bottom:26px;transform:translateX(-50%);" +
+        "z-index:9999;background:rgba(16,24,40,.92);color:#fff;padding:11px 18px;border-radius:12px;" +
+        "font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:88vw;text-align:center";
+      document.body.appendChild(gateToast);
+    }
+    gateToast.textContent = t("needLogin");
+    gateToast.style.display = "block";
+    clearTimeout(gateTimer);
+    gateTimer = setTimeout(function () { gateToast.style.display = "none"; }, 3600);
+  }
+  function watchAuth() {
+    if (authWatch) return;
+    var tries = 0;
+    authWatch = setInterval(function () {
+      tries += 1;
+      fetchAccess().then(function () {
+        if (canUse() || tries > 80) {
+          clearInterval(authWatch); authWatch = null;
+        }
+      });
+    }, 1500);
+  }
+  function requireAuth() {
+    if (canUse()) return true;
+    showGateToast();
+    if (window.TTSERDAuth) window.TTSERDAuth.open();
+    watchAuth();
+    return false;
+  }
+  fetchAccess();
+
   els.cardForm.addEventListener("submit", function (ev) {
     ev.preventDefault();
+    if (!requireAuth()) return;
     var card = {
       id: f.fId.value || ("c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)),
       name: f.fName.value.trim(),
@@ -562,6 +618,7 @@
     if (!card) return;
     var act = b.getAttribute("data-act");
     if (act === "del" || act === "done") {
+      if (!requireAuth()) return;
       // Two-step inline confirmation instead of window.confirm():
       // native confirm dialogs are blocked/suppressed in some browsers
       // and WebViews, which made the button look dead. First tap arms
@@ -621,6 +678,7 @@
     download("baohao-backup.json", JSON.stringify({ app: "baohao", version: 1, cards: cards }, null, 2), "application/json");
   });
   document.getElementById("importFile").addEventListener("change", function (ev) {
+    if (!requireAuth()) { ev.target.value = ""; return; }
     var file = ev.target.files && ev.target.files[0];
     if (!file) return;
     var reader = new FileReader();
@@ -662,6 +720,7 @@
 
   // Custom operators: add / delete, stored locally, merged into the preset list.
   document.getElementById("copAdd").addEventListener("click", function () {
+    if (!requireAuth()) return;
     var name = document.getElementById("copName").value.trim();
     var cycle = parseInt(document.getElementById("copCycle").value, 10);
     if (!name || !cycle || cycle < 1) { window.alert(t("copNeedName")); return; }
@@ -684,6 +743,7 @@
   document.getElementById("customOpList").addEventListener("click", function (ev) {
     var b = ev.target.closest("button[data-del-op]");
     if (!b) return;
+    if (!requireAuth()) return;
     var id = b.getAttribute("data-del-op");
     customOps = customOps.filter(function (p) { return p.id !== id; });
     saveOps(); fillPresets(f.fPreset.value); renderCustomOps();

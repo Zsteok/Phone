@@ -51,47 +51,125 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>站長後台</h1>
-  <div class="sub">TTSERD 站長專屬頁面 · <span id="clock"></span></div>
+  <h1 data-t="title">站長後台</h1>
+  <div class="sub"><span data-t="sub">TTSERD 站長專屬頁面</span> · <span id="clock"></span></div>
 
   <div class="grid" id="overview">
-    <div class="card"><div class="num" id="ovUsers">–</div><div class="lbl">註冊用戶</div></div>
-    <div class="card"><div class="num" id="ovCodes">–</div><div class="lbl">有效驗證碼</div></div>
-    <div class="card"><div class="num" id="ovSessions">–</div><div class="lbl">在線會話</div></div>
-    <div class="card"><div class="num" id="ovData">–</div><div class="lbl">賬戶數據占用 / 1 GiB</div></div>
-    <div class="card"><div class="num" id="ovOwner" style="font-size:14px; padding-top:6px">–</div><div class="lbl">站長郵箱</div></div>
+    <div class="card"><div class="num" id="ovUsers">–</div><div class="lbl" data-t="cUsers">註冊用戶</div></div>
+    <div class="card"><div class="num" id="ovCodes">–</div><div class="lbl" data-t="cCodes">有效驗證碼</div></div>
+    <div class="card"><div class="num" id="ovSessions">–</div><div class="lbl" data-t="cSessions">在線會話</div></div>
+    <div class="card"><div class="num" id="ovData">–</div><div class="lbl"><span data-t="cData">賬戶數據占用</span> / 1 GiB</div></div>
+    <div class="card"><div class="num" id="ovOwner" style="font-size:14px; padding-top:6px">–</div><div class="lbl" data-t="cOwner">站長郵箱</div></div>
   </div>
 
-  <h2>快捷入口</h2>
+  <h2 data-t="shortcuts">快捷入口</h2>
   <div class="links">
-    <a href="/101/keepnumber/">保號頁面<small>直達，不用登錄</small></a>
-    <a href="/keepnumber/">保號頁面（正式）<small>需站長登錄</small></a>
-    <a href="/account/">賬戶頁<small>登錄 / 註冊</small></a>
-    <a href="/">網站首頁<small>ttserd.duckdns.org</small></a>
-    <a href="/app/">SealNotes 預覽<small>網頁版</small></a>
-    <a href="/downloads/ynpye.apk">下載 Ynpye<small>Android APK</small></a>
-    <a href="/downloads/sealnotes.apk">下載 SealNotes<small>Android APK</small></a>
-    <a href="/downloads/acnzls.apk">下載 Acnzls<small>Android APK</small></a>
+    <a href="/101/keepnumber/"><span data-t="lKeep">保號頁面</span><small data-t="lKeepSub">直達，不用登錄</small></a>
+    <a href="/keepnumber/"><span data-t="lKeep2">保號頁面（正式）</span><small data-t="lKeep2Sub">需站長登錄</small></a>
+    <a href="/account/"><span data-t="lAccount">賬戶頁</span><small data-t="lAccountSub">登錄 / 註冊</small></a>
+    <a href="/"><span data-t="lHome">網站首頁</span><small>ttserd.duckdns.org</small></a>
+    <a href="/app/"><span data-t="lSeal">SealNotes 預覽</span><small data-t="lSealSub">網頁版</small></a>
+    <a href="/downloads/ynpye.apk"><span data-t="lDlY">下載 Ynpye</span><small>Android APK</small></a>
+    <a href="/downloads/sealnotes.apk"><span data-t="lDlS">下載 SealNotes</span><small>Android APK</small></a>
+    <a href="/downloads/acnzls.apk"><span data-t="lDlA">下載 Acnzls</span><small>Android APK</small></a>
   </div>
 
-  <h2>註冊用戶</h2>
+  <h2 data-t="users">註冊用戶</h2>
   <div class="bar" style="margin-bottom:10px">
-    <button id="btnRefresh">重新整理</button>
+    <button id="btnRefresh" data-t="refresh">重新整理</button>
     <span class="msg" id="userMsg"></span>
   </div>
   <div id="userTable"></div>
 
-  <h2>驗證碼</h2>
+  <h2 data-t="codes">驗證碼</h2>
   <div class="bar" style="margin-bottom:10px">
-    <button id="btnClearCodes">清理過期驗證碼</button>
+    <button id="btnClearCodes" data-t="clearExpired">清理過期驗證碼</button>
     <span class="msg" id="codeMsg"></span>
   </div>
   <div id="codeTable"></div>
 </div>
 
 <script>
+const I18N = {
+  en: { title:"Webmaster", sub:"TTSERD webmaster page", cUsers:"Registered users", cCodes:"Active codes",
+    cSessions:"Online sessions", cData:"Account data", cOwner:"Owner email", shortcuts:"Shortcuts",
+    lKeep:"Keep-number page", lKeepSub:"Direct, no sign-in", lKeep2:"Keep-number (official)", lKeep2Sub:"Owner sign-in required",
+    lAccount:"Account page", lAccountSub:"Sign in / Sign up", lHome:"Home", lSeal:"SealNotes preview", lSealSub:"Web version",
+    lDlY:"Download Ynpye", lDlS:"Download SealNotes", lDlA:"Download Acnzls",
+    users:"Users", refresh:"Refresh", codes:"Codes", clearExpired:"Clear expired codes",
+    serverTime:"Server time", thEmail:"Email", thName:"Username", thReg:"Registered", thStatus:"Status",
+    online:"Online", offline:"Offline", owner:"Owner", del:"Delete", delConfirm:"Confirm delete?",
+    deleted:"Deleted", noUsers:"No registered users yet", noCodes:"No code records",
+    thPurpose:"Purpose", thExpiry:"Expires", thAttempts:"Attempts", pSignup:"Sign up", pLogin:"Sign in",
+    expiredTag:" (expired)", times:"times", cleared:"Cleared {n} expired codes", loadFail:"Load failed: " },
+  "zh-Hant": { title:"站長後台", sub:"TTSERD 站長專屬頁面", cUsers:"註冊用戶", cCodes:"有效驗證碼",
+    cSessions:"在線會話", cData:"賬戶數據占用", cOwner:"站長郵箱", shortcuts:"快捷入口",
+    lKeep:"保號頁面", lKeepSub:"直達，不用登錄", lKeep2:"保號頁面（正式）", lKeep2Sub:"需站長登錄",
+    lAccount:"賬戶頁", lAccountSub:"登錄 / 註冊", lHome:"網站首頁", lSeal:"SealNotes 預覽", lSealSub:"網頁版",
+    lDlY:"下載 Ynpye", lDlS:"下載 SealNotes", lDlA:"下載 Acnzls",
+    users:"註冊用戶", refresh:"重新整理", codes:"驗證碼", clearExpired:"清理過期驗證碼",
+    serverTime:"伺服器時間", thEmail:"郵箱", thName:"用戶名", thReg:"註冊時間", thStatus:"狀態",
+    online:"在線", offline:"離線", owner:"站長", del:"刪除", delConfirm:"確認刪除？",
+    deleted:"已刪除", noUsers:"還沒有註冊用戶", noCodes:"沒有驗證碼記錄",
+    thPurpose:"用途", thExpiry:"到期", thAttempts:"已嘗試", pSignup:"註冊", pLogin:"登錄",
+    expiredTag:"（已過期）", times:"次", cleared:"已清理 {n} 條過期驗證碼", loadFail:"載入失敗：" },
+  ja: { title:"管理者ページ", sub:"TTSERD 管理者専用ページ", cUsers:"登録ユーザー", cCodes:"有効なコード",
+    cSessions:"オンラインセッション", cData:"アカウントデータ", cOwner:"管理者メール", shortcuts:"ショートカット",
+    lKeep:"番号維持ページ", lKeepSub:"直接アクセス・ログイン不要", lKeep2:"番号維持（正式）", lKeep2Sub:"管理者ログインが必要",
+    lAccount:"アカウントページ", lAccountSub:"ログイン / 登録", lHome:"ホーム", lSeal:"SealNotes プレビュー", lSealSub:"ウェブ版",
+    lDlY:"Ynpye をダウンロード", lDlS:"SealNotes をダウンロード", lDlA:"Acnzls をダウンロード",
+    users:"ユーザー", refresh:"更新", codes:"コード", clearExpired:"期限切れコードを削除",
+    serverTime:"サーバー時刻", thEmail:"メール", thName:"ユーザー名", thReg:"登録日時", thStatus:"状態",
+    online:"オンライン", offline:"オフライン", owner:"管理者", del:"削除", delConfirm:"本当に削除？",
+    deleted:"削除しました", noUsers:"登録ユーザーはまだいません", noCodes:"コード記録はありません",
+    thPurpose:"用途", thExpiry:"有効期限", thAttempts:"試行", pSignup:"登録", pLogin:"ログイン",
+    expiredTag:"（期限切れ）", times:"回", cleared:"期限切れコードを {n} 件削除しました", loadFail:"読み込み失敗：" },
+  es: { title:"Administración", sub:"Página del propietario de TTSERD", cUsers:"Usuarios registrados", cCodes:"Códigos activos",
+    cSessions:"Sesiones en línea", cData:"Datos de cuentas", cOwner:"Correo del propietario", shortcuts:"Accesos rápidos",
+    lKeep:"Página de mantener número", lKeepSub:"Directo, sin iniciar sesión", lKeep2:"Mantener número (oficial)", lKeep2Sub:"Requiere sesión del propietario",
+    lAccount:"Página de cuenta", lAccountSub:"Iniciar sesión / Registrarse", lHome:"Inicio", lSeal:"Vista previa de SealNotes", lSealSub:"Versión web",
+    lDlY:"Descargar Ynpye", lDlS:"Descargar SealNotes", lDlA:"Descargar Acnzls",
+    users:"Usuarios", refresh:"Actualizar", codes:"Códigos", clearExpired:"Borrar códigos caducados",
+    serverTime:"Hora del servidor", thEmail:"Correo", thName:"Usuario", thReg:"Registro", thStatus:"Estado",
+    online:"En línea", offline:"Sin conexión", owner:"Propietario", del:"Eliminar", delConfirm:"¿Confirmar eliminación?",
+    deleted:"Eliminado", noUsers:"Aún no hay usuarios registrados", noCodes:"Sin registros de códigos",
+    thPurpose:"Uso", thExpiry:"Caduca", thAttempts:"Intentos", pSignup:"Registro", pLogin:"Inicio de sesión",
+    expiredTag:" (caducado)", times:"veces", cleared:"Se borraron {n} códigos caducados", loadFail:"Error al cargar: " },
+  fr: { title:"Administration", sub:"Page du propriétaire TTSERD", cUsers:"Utilisateurs inscrits", cCodes:"Codes actifs",
+    cSessions:"Sessions en ligne", cData:"Données des comptes", cOwner:"E-mail du propriétaire", shortcuts:"Raccourcis",
+    lKeep:"Page de conservation du numéro", lKeepSub:"Direct, sans connexion", lKeep2:"Conservation (officielle)", lKeep2Sub:"Connexion du propriétaire requise",
+    lAccount:"Page de compte", lAccountSub:"Se connecter / S'inscrire", lHome:"Accueil", lSeal:"Aperçu SealNotes", lSealSub:"Version web",
+    lDlY:"Télécharger Ynpye", lDlS:"Télécharger SealNotes", lDlA:"Télécharger Acnzls",
+    users:"Utilisateurs", refresh:"Actualiser", codes:"Codes", clearExpired:"Effacer les codes expirés",
+    serverTime:"Heure du serveur", thEmail:"E-mail", thName:"Nom d'utilisateur", thReg:"Inscription", thStatus:"Statut",
+    online:"En ligne", offline:"Hors ligne", owner:"Propriétaire", del:"Supprimer", delConfirm:"Confirmer la suppression ?",
+    deleted:"Supprimé", noUsers:"Aucun utilisateur inscrit pour le moment", noCodes:"Aucun code enregistré",
+    thPurpose:"Usage", thExpiry:"Expiration", thAttempts:"Tentatives", pSignup:"Inscription", pLogin:"Connexion",
+    expiredTag:" (expiré)", times:"fois", cleared:"{n} codes expirés effacés", loadFail:"Échec du chargement : " },
+  de: { title:"Webmaster", sub:"TTSERD Webmaster-Seite", cUsers:"Registrierte Benutzer", cCodes:"Aktive Codes",
+    cSessions:"Online-Sitzungen", cData:"Kontodaten", cOwner:"Betreiber-E-Mail", shortcuts:"Schnellzugriff",
+    lKeep:"Nummer-Erinnerung", lKeepSub:"Direkt, ohne Anmeldung", lKeep2:"Nummer-Erinnerung (offiziell)", lKeep2Sub:"Betreiber-Anmeldung nötig",
+    lAccount:"Kontoseite", lAccountSub:"Anmelden / Registrieren", lHome:"Startseite", lSeal:"SealNotes-Vorschau", lSealSub:"Web-Version",
+    lDlY:"Ynpye herunterladen", lDlS:"SealNotes herunterladen", lDlA:"Acnzls herunterladen",
+    users:"Benutzer", refresh:"Aktualisieren", codes:"Codes", clearExpired:"Abgelaufene Codes löschen",
+    serverTime:"Serverzeit", thEmail:"E-Mail", thName:"Benutzername", thReg:"Registriert", thStatus:"Status",
+    online:"Online", offline:"Offline", owner:"Betreiber", del:"Löschen", delConfirm:"Wirklich löschen?",
+    deleted:"Gelöscht", noUsers:"Noch keine registrierten Benutzer", noCodes:"Keine Code-Einträge",
+    thPurpose:"Zweck", thExpiry:"Ablauf", thAttempts:"Versuche", pSignup:"Registrierung", pLogin:"Anmeldung",
+    expiredTag:" (abgelaufen)", times:"Mal", cleared:"{n} abgelaufene Codes gelöscht", loadFail:"Laden fehlgeschlagen: " }
+};
+const SUPPORTED = ["en", "zh-Hant", "ja", "es", "fr", "de"];
+let lang = "en";
+try {
+  const saved = localStorage.getItem("ttserd-lang");
+  if (saved && SUPPORTED.indexOf(saved) !== -1) lang = saved;
+} catch (e) {}
+const t = k => (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
+document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
+document.documentElement.lang = lang;
+
 const $ = id => document.getElementById(id);
-const fmtTime = ts => new Date(ts * 1000).toLocaleString("zh-Hant");
+const fmtTime = ts => new Date(ts * 1000).toLocaleString(lang);
 const fmtSize = b => b >= 1048576 ? (b / 1048576).toFixed(1) + " MiB"
   : b >= 1024 ? (b / 1024).toFixed(1) + " KiB" : b + " B";
 
@@ -109,30 +187,31 @@ async function loadOverview() {
   $("ovSessions").textContent = d.sessions;
   $("ovData").textContent = fmtSize(d.data_bytes);
   $("ovOwner").textContent = d.owner_email || "–";
-  $("clock").textContent = "伺服器時間 " + fmtTime(d.server_time);
+  $("clock").textContent = t("serverTime") + " " + fmtTime(d.server_time);
 }
 
 async function loadUsers() {
   const d = await api("/api/admin/users");
   const box = $("userTable");
-  if (!d.users.length) { box.innerHTML = '<div class="empty">還沒有註冊用戶</div>'; return; }
-  let html = "<table><tr><th>郵箱</th><th>用戶名</th><th>註冊時間</th><th>狀態</th><th></th></tr>";
+  if (!d.users.length) { box.innerHTML = '<div class="empty">' + t("noUsers") + "</div>"; return; }
+  let html = "<table><tr><th>" + t("thEmail") + "</th><th>" + t("thName") + "</th><th>" +
+    t("thReg") + "</th><th>" + t("thStatus") + "</th><th></th></tr>";
   for (const u of d.users) {
     html += "<tr><td>" + u.email +
-      (u.is_owner ? '<span class="badge">站長</span>' : "") + "</td><td>" +
+      (u.is_owner ? '<span class="badge">' + t("owner") + "</span>" : "") + "</td><td>" +
       (u.username || "–") + "</td><td>" +
       fmtTime(u.created_at) + '</td><td><span class="dot' +
-      (u.online ? " on" : "") + '"></span>' + (u.online ? "在線" : "離線") + "</td><td>" +
+      (u.online ? " on" : "") + '"></span>' + (u.online ? t("online") : t("offline")) + "</td><td>" +
       (u.is_owner ? "" :
-        '<button class="danger" data-del="' + u.email + '">刪除</button>') +
+        '<button class="danger" data-del="' + u.email + '">' + t("del") + "</button>") +
       "</td></tr>";
   }
   box.innerHTML = html + "</table>";
   box.querySelectorAll("[data-del]").forEach(btn => {
     btn.addEventListener("click", async () => {
       if (!btn.classList.contains("armed")) {
-        btn.classList.add("armed"); btn.textContent = "確認刪除？";
-        setTimeout(() => { btn.classList.remove("armed"); btn.textContent = "刪除"; }, 3000);
+        btn.classList.add("armed"); btn.textContent = t("delConfirm");
+        setTimeout(() => { btn.classList.remove("armed"); btn.textContent = t("del"); }, 3000);
         return;
       }
       btn.disabled = true;
@@ -140,7 +219,7 @@ async function loadUsers() {
         await api("/api/admin/delete-user", {
           method: "POST", headers: {"Content-Type": "application/json"},
           body: JSON.stringify({email: btn.dataset.del})});
-        $("userMsg").textContent = "已刪除 " + btn.dataset.del;
+        $("userMsg").textContent = t("deleted") + " " + btn.dataset.del;
         refresh();
       } catch (e) {
         $("userMsg").textContent = e.message; $("userMsg").className = "msg err";
@@ -153,28 +232,29 @@ async function loadUsers() {
 async function loadCodes() {
   const d = await api("/api/admin/codes");
   const box = $("codeTable");
-  if (!d.codes.length) { box.innerHTML = '<div class="empty">沒有驗證碼記錄</div>'; return; }
+  if (!d.codes.length) { box.innerHTML = '<div class="empty">' + t("noCodes") + "</div>"; return; }
   const now = Math.floor(Date.now() / 1000);
-  let html = "<table><tr><th>郵箱</th><th>用途</th><th>到期</th><th>已嘗試</th></tr>";
+  let html = "<table><tr><th>" + t("thEmail") + "</th><th>" + t("thPurpose") + "</th><th>" +
+    t("thExpiry") + "</th><th>" + t("thAttempts") + "</th></tr>";
   for (const c of d.codes) {
     html += "<tr><td>" + c.email + "</td><td>" +
-      (c.purpose === "signup" ? "註冊" : "登錄") + "</td><td>" +
-      fmtTime(c.expires_at) + (c.expires_at <= now ? "（已過期）" : "") +
-      "</td><td>" + c.attempts + " 次</td></tr>";
+      (c.purpose === "signup" ? t("pSignup") : t("pLogin")) + "</td><td>" +
+      fmtTime(c.expires_at) + (c.expires_at <= now ? t("expiredTag") : "") +
+      "</td><td>" + c.attempts + " " + t("times") + "</td></tr>";
   }
   box.innerHTML = html + "</table>";
 }
 
 async function refresh() {
   try { await Promise.all([loadOverview(), loadUsers(), loadCodes()]); }
-  catch (e) { $("userMsg").textContent = "載入失敗：" + e.message; $("userMsg").className = "msg err"; }
+  catch (e) { $("userMsg").textContent = t("loadFail") + e.message; $("userMsg").className = "msg err"; }
 }
 
 $("btnRefresh").addEventListener("click", refresh);
 $("btnClearCodes").addEventListener("click", async () => {
   try {
     const d = await api("/api/admin/clear-codes", {method: "POST"});
-    $("codeMsg").textContent = "已清理 " + d.cleared + " 條過期驗證碼";
+    $("codeMsg").textContent = t("cleared").replace("{n}", d.cleared);
     refresh();
   } catch (e) { $("codeMsg").textContent = e.message; $("codeMsg").className = "msg err"; }
 });

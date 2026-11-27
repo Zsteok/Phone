@@ -18,73 +18,73 @@
 </head>
 <body>
   <main class="wrap">
-    <a class="home" href="/">← TTSERD 首頁</a>
+    <a class="home" href="/" data-t="home">← TTSERD 首頁</a>
     <section class="card">
-      <h1>賬戶</h1>
+      <h1 data-t="title">賬戶</h1>
 
       <div id="authBox">
         <div class="tabs" role="tablist">
-          <button type="button" class="tab active" id="tabLogin" role="tab">登錄</button>
-          <button type="button" class="tab" id="tabSignup" role="tab">註冊</button>
+          <button type="button" class="tab active" id="tabLogin" role="tab" data-t="tabLogin">登錄</button>
+          <button type="button" class="tab" id="tabSignup" role="tab" data-t="tabSignup">註冊</button>
         </div>
 
         <!-- Sign in -->
         <form id="loginForm" autocomplete="on">
           <div class="modes" role="group" aria-label="登錄方式">
-            <button type="button" class="mode active" id="modePw">密碼登錄</button>
-            <button type="button" class="mode" id="modeCode">驗證碼登錄</button>
+            <button type="button" class="mode active" id="modePw" data-t="modePw">密碼登錄</button>
+            <button type="button" class="mode" id="modeCode" data-t="modeCode">驗證碼登錄</button>
           </div>
-          <label>郵箱
+          <label><span data-t="email">郵箱</span>
             <input type="email" id="liEmail" required autocomplete="email" placeholder="you@example.com" />
           </label>
-          <label id="liPwWrap">密碼
-            <input type="password" id="liPassword" autocomplete="current-password" placeholder="至少 8 位" />
+          <label id="liPwWrap"><span data-t="password">密碼</span>
+            <input type="password" id="liPassword" autocomplete="current-password" />
           </label>
-          <label id="liCodeWrap" hidden>驗證碼
+          <label id="liCodeWrap" hidden><span data-t="code">驗證碼</span>
             <span class="code-row">
-              <input type="text" id="liCode" inputmode="numeric" maxlength="6" placeholder="6 位數字" />
-              <button type="button" class="send" id="liSend">發送驗證碼</button>
+              <input type="text" id="liCode" inputmode="numeric" maxlength="6" />
+              <button type="button" class="send" id="liSend" data-t="sendCode">發送驗證碼</button>
             </span>
           </label>
-          <button type="submit" class="primary">登錄</button>
+          <button type="submit" class="primary" data-t="login">登錄</button>
         </form>
 
         <!-- Sign up -->
         <form id="signupForm" autocomplete="on" hidden>
-          <label>郵箱
+          <label><span data-t="email">郵箱</span>
             <input type="email" id="suEmail" autocomplete="email" placeholder="you@example.com" />
           </label>
-          <label>用戶名（選填，不填隨機生成）
-            <input type="text" id="suUsername" maxlength="20" autocomplete="nickname" placeholder="顯示在頭像旁邊" />
+          <label><span data-t="username">用戶名（選填，不填隨機生成）</span>
+            <input type="text" id="suUsername" maxlength="20" autocomplete="nickname" />
           </label>
-          <label>郵箱驗證碼
+          <label><span data-t="code">郵箱驗證碼</span>
             <span class="code-row">
-              <input type="text" id="suCode" inputmode="numeric" maxlength="6" placeholder="6 位數字" />
-              <button type="button" class="send" id="suSend">發送驗證碼</button>
+              <input type="text" id="suCode" inputmode="numeric" maxlength="6" />
+              <button type="button" class="send" id="suSend" data-t="sendCode">發送驗證碼</button>
             </span>
           </label>
-          <label>設置密碼
-            <input type="password" id="suPassword" autocomplete="new-password" placeholder="至少 8 位" />
+          <label><span data-t="password">設置密碼</span>
+            <input type="password" id="suPassword" autocomplete="new-password" />
           </label>
-          <button type="submit" class="primary">註冊</button>
-          <p class="hint">暫不支持中國大陸公司運營的郵箱（如 QQ、163、126、新浪、阿里雲等），請使用其他郵箱註冊。</p>
+          <button type="submit" class="primary" data-t="signup">註冊</button>
+          <p class="hint" data-t="hint">暫不支持中國大陸公司運營的郵箱（如 QQ、163、126、新浪、阿里雲等），請使用其他郵箱註冊。</p>
         </form>
 
         <p class="msg" id="msg" role="status"></p>
       </div>
 
       <div id="meBox" hidden>
-        <p class="me-line">已登錄：<strong id="meName"></strong></p>
-        <p class="me-line" id="meEmailLine">郵箱：<span id="meEmail"></span></p>
-        <p class="me-line" id="meOwner" hidden>你是站長，可以使用網頁版保號。</p>
+        <p class="me-line"><span data-t="signedIn">已登錄：</span><strong id="meName"></strong></p>
+        <p class="me-line"><span data-t="emailLine">郵箱：</span><span id="meEmail"></span></p>
+        <p class="me-line" id="meOwner" hidden data-t="ownerLine">你是站長，可以使用網頁版保號。</p>
         <div class="me-actions">
-          <a class="primary link" id="meKeep" href="/keepnumber/" hidden>前往保號頁面</a>
-          <button type="button" class="ghost" id="logoutBtn">登出</button>
+          <a class="primary link" id="meKeep" href="/keepnumber/" hidden data-t="goKeep">前往保號頁面</a>
+          <button type="button" class="ghost" id="logoutBtn" data-t="logout">登出</button>
         </div>
         <p class="msg" id="msg2" role="status"></p>
       </div>
     </section>
   </main>
-  <script src="account.js?v=3"></script>
+  <script src="account.js?v=4"></script>
 </body>
 </html>

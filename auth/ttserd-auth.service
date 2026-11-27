@@ -1,0 +1,17 @@
+[Unit]
+Description=TTSERD account service
+After=network.target
+
+[Service]
+User=adroot
+WorkingDirectory=/opt/ttserd-auth
+EnvironmentFile=/opt/ttserd-auth/env
+ExecStart=/opt/ttserd-auth/venv/bin/python /opt/ttserd-auth/server.py
+Restart=always
+RestartSec=3
+MemoryMax=128M
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

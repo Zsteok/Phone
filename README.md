@@ -36,3 +36,9 @@ bash manual/build.sh   # 產出 ../Ynpye.apk
 - 修改預設請改 `app-web/core.js` 的 PRESETS 陣列，網頁與 App 會同步生效（App 需重新構建）。
 
 > 注：`app-web/fonts/inter.woff2`（Inter 可變字體，Google Fonts latin 子集，約 48 KB）為二進制文件，未隨快照推送進本倉庫；構建/部署時它位於 app-web/fonts/ 與 manual/www/fonts/。
+
+## 網站賬戶（2026-11-27）
+- 註冊：郵箱 + 驗證碼 + 密碼；登錄：郵箱+密碼 或 郵箱+驗證碼；暫不支持中國大陸公司運營的郵箱
+- 賬戶數據存放在服務器獨立目錄，上限 1 GB；後端在 auth/，登錄頁在 account-web/
+- 網頁版保號僅站長本人登錄後可用，其他用戶請用 App（被攔時顯示 app-only 頁）
+- App 版本 1.1.0（versionCode 2）

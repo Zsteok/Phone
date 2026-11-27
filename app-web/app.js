@@ -842,6 +842,8 @@
     var dl = document.querySelector('a[href="/downloads/ynpye.apk"]');
     if (dl) dl.style.display = "none";
     document.querySelectorAll(".nav-links a").forEach(function (a) { a.style.display = "none"; });
+    var acc = document.getElementById("accountLink");
+    if (acc) acc.style.display = "none";
     var brand = document.querySelector(".brand");
     if (brand) brand.removeAttribute("href");
   }

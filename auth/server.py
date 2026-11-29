@@ -154,30 +154,77 @@ def domain_blocked(email):
     return domain in BLOCKED_DOMAINS
 
 
-def build_code_msg(to_email, code, purpose, from_addr):
+SUPPORTED_LANGS = ("en", "zh-Hant", "ja", "es", "fr", "de")
+
+# Verification-mail wording follows the language the visitor is currently
+# using on the site; the frontend sends it with each request-code call.
+MAIL_I18N = {
+    "en": {
+        "signup": "sign-up", "login": "sign-in",
+        "subject": "Your TTSERD {action} code: {code}",
+        "body": ("Your TTSERD {action} code is: {code}\n\n"
+                 "The code is valid for 10 minutes. Do not share it with anyone.\n"
+                 "If you did not request this, please ignore this email.\n"),
+    },
+    "zh-Hant": {
+        "signup": "註冊", "login": "登入",
+        "subject": "TTSERD {action}驗證碼：{code}",
+        "body": ("你的 TTSERD {action}驗證碼是：{code}\n\n"
+                 "驗證碼 10 分鐘內有效，請勿告訴他人。\n"
+                 "如非本人操作，請忽略此郵件。\n"),
+    },
+    "ja": {
+        "signup": "新規登録", "login": "ログイン",
+        "subject": "TTSERD {action}認証コード：{code}",
+        "body": ("TTSERD の{action}認証コードは {code} です。\n\n"
+                 "コードの有効期限は10分です。他人に教えないでください。\n"
+                 "心当たりがない場合は、このメールを無視してください。\n"),
+    },
+    "es": {
+        "signup": "registro", "login": "inicio de sesión",
+        "subject": "Tu código de {action} de TTSERD: {code}",
+        "body": ("Tu código de {action} de TTSERD es: {code}\n\n"
+                 "El código es válido durante 10 minutos. No lo compartas con nadie.\n"
+                 "Si no lo solicitaste, ignora este correo.\n"),
+    },
+    "fr": {
+        "signup": "inscription", "login": "connexion",
+        "subject": "Votre code de {action} TTSERD : {code}",
+        "body": ("Votre code de {action} TTSERD est : {code}\n\n"
+                 "Le code est valable 10 minutes. Ne le communiquez à personne.\n"
+                 "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.\n"),
+    },
+    "de": {
+        "signup": "Registrierung", "login": "Anmeldung",
+        "subject": "Ihr TTSERD-Code zur {action}: {code}",
+        "body": ("Ihr TTSERD-Code zur {action} lautet: {code}\n\n"
+                 "Der Code ist 10 Minuten gültig. Geben Sie ihn nicht an Dritte weiter.\n"
+                 "Wenn Sie dies nicht angefordert haben, ignorieren Sie diese E-Mail.\n"),
+    },
+}
+
+
+def build_code_msg(to_email, code, purpose, from_addr, lang="en"):
     import email.utils
     msg = EmailMessage()
     msg["From"] = f"TTSERD <{from_addr}>"
     msg["To"] = to_email
     msg["Date"] = email.utils.formatdate(localtime=False)
     msg["Message-ID"] = email.utils.make_msgid(domain="ttserd.duckdns.org")
-    action = "注册" if purpose == "signup" else "登录"
-    msg["Subject"] = f"TTSERD {action}验证码：{code}"
-    msg.set_content(
-        f"你的 TTSERD {action}验证码是：{code}\n\n"
-        f"验证码 10 分钟内有效，请勿告诉他人。\n"
-        f"If you did not request this, ignore this email. Code: {code}\n"
-    )
+    strings = MAIL_I18N.get(lang) or MAIL_I18N["en"]
+    action = strings["signup"] if purpose == "signup" else strings["login"]
+    msg["Subject"] = strings["subject"].format(action=action, code=code)
+    msg.set_content(strings["body"].format(action=action, code=code))
     return msg
 
 
-def send_code_mail(to_email, code, purpose):
+def send_code_mail(to_email, code, purpose, lang="en"):
     # Preferred path: Brevo relay. Gmail blocks this server's direct mail
     # (550 5.7.1, new-sender reputation; DKIM impossible on DuckDNS), so
     # verification mail goes out through Brevo's verified sender instead.
     if BREVO_SMTP_KEY and BREVO_SMTP_LOGIN and BREVO_FROM:
         try:
-            msg = build_code_msg(to_email, code, purpose, BREVO_FROM)
+            msg = build_code_msg(to_email, code, purpose, BREVO_FROM, lang)
             with smtplib.SMTP("smtp-relay.brevo.com", 587, timeout=20) as s:
                 s.ehlo(HELO_NAME)
                 s.starttls()
@@ -193,7 +240,7 @@ def send_code_mail(to_email, code, purpose):
     mx_hosts = sorted(
         ((r.preference, str(r.exchange).rstrip(".")) for r in answers)
     )
-    msg = build_code_msg(to_email, code, purpose, MAIL_FROM)
+    msg = build_code_msg(to_email, code, purpose, MAIL_FROM, lang)
     last_err = None
     for _pref, host in mx_hosts[:3]:
         # Prefer IPv4: this server's IPv6 PTR is unusable and Gmail/Outlook
@@ -282,6 +329,7 @@ class Handler(BaseHTTPRequestHandler):
         data = self.read_json()
         email = (data.get("email") or "").strip().lower()
         purpose = data.get("purpose") or ""
+        mail_lang = data.get("lang") if data.get("lang") in SUPPORTED_LANGS else "en"
         if purpose not in ("signup", "login"):
             return self.send_json(400, {"error": "purpose 无效"})
         if not EMAIL_RE.match(email):
@@ -330,7 +378,7 @@ class Handler(BaseHTTPRequestHandler):
         conn.commit()
         conn.close()
         try:
-            send_code_mail(email, code, purpose)
+            send_code_mail(email, code, purpose, mail_lang)
         except Exception:
             return self.send_json(
                 502, {"error": "验证码邮件发送失败，请稍后再试或换个邮箱"})

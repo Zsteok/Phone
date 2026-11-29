@@ -487,7 +487,7 @@
       var email = emailInput.value.trim();
       if (!email) { showMsg(t("fillEmail")); return; }
       btn.disabled = true;
-      api("/api/auth/request-code", { email: email, purpose: purpose }).then(function () {
+      api("/api/auth/request-code", { email: email, purpose: purpose, lang: detectLang() }).then(function () {
         showMsg(t("codeSent"), true);
         var left = 60;
         btn.textContent = t("resendIn").replace("{s}", left);

@@ -23,6 +23,9 @@ DATA_DIR = os.environ.get("DATA_DIR", "/var/lib/ttserd-accounts")
 OWNER_EMAIL = os.environ.get("OWNER_EMAIL", "").strip().lower()
 OWNER_IP = os.environ.get("OWNER_IP", "").strip()
 PORT = int(os.environ.get("PORT", "8791"))
+BREVO_SMTP_LOGIN = os.environ.get("BREVO_SMTP_LOGIN", "").strip()
+BREVO_SMTP_KEY = os.environ.get("BREVO_SMTP_KEY", "").strip()
+BREVO_FROM = os.environ.get("BREVO_FROM", "").strip()
 CAP_BYTES = 1 * 1024 * 1024 * 1024  # 1 GiB reserved for account data
 CODE_TTL = 600          # 10 minutes
 CODE_RESEND_SECONDS = 60
@@ -151,16 +154,10 @@ def domain_blocked(email):
     return domain in BLOCKED_DOMAINS
 
 
-def send_code_mail(to_email, code, purpose):
-    import dns.resolver  # dnspython
-    domain = to_email.rsplit("@", 1)[-1]
-    answers = dns.resolver.resolve(domain, "MX", lifetime=10)
-    mx_hosts = sorted(
-        ((r.preference, str(r.exchange).rstrip(".")) for r in answers)
-    )
+def build_code_msg(to_email, code, purpose, from_addr):
     import email.utils
     msg = EmailMessage()
-    msg["From"] = f"TTSERD <{MAIL_FROM}>"
+    msg["From"] = f"TTSERD <{from_addr}>"
     msg["To"] = to_email
     msg["Date"] = email.utils.formatdate(localtime=False)
     msg["Message-ID"] = email.utils.make_msgid(domain="ttserd.duckdns.org")
@@ -171,6 +168,32 @@ def send_code_mail(to_email, code, purpose):
         f"验证码 10 分钟内有效，请勿告诉他人。\n"
         f"If you did not request this, ignore this email. Code: {code}\n"
     )
+    return msg
+
+
+def send_code_mail(to_email, code, purpose):
+    # Preferred path: Brevo relay. Gmail blocks this server's direct mail
+    # (550 5.7.1, new-sender reputation; DKIM impossible on DuckDNS), so
+    # verification mail goes out through Brevo's verified sender instead.
+    if BREVO_SMTP_KEY and BREVO_SMTP_LOGIN and BREVO_FROM:
+        try:
+            msg = build_code_msg(to_email, code, purpose, BREVO_FROM)
+            with smtplib.SMTP("smtp-relay.brevo.com", 587, timeout=20) as s:
+                s.ehlo(HELO_NAME)
+                s.starttls()
+                s.ehlo(HELO_NAME)
+                s.login(BREVO_SMTP_LOGIN, BREVO_SMTP_KEY)
+                s.send_message(msg)
+                return True
+        except Exception:
+            pass  # fall back to direct delivery below
+    import dns.resolver  # dnspython
+    domain = to_email.rsplit("@", 1)[-1]
+    answers = dns.resolver.resolve(domain, "MX", lifetime=10)
+    mx_hosts = sorted(
+        ((r.preference, str(r.exchange).rstrip(".")) for r in answers)
+    )
+    msg = build_code_msg(to_email, code, purpose, MAIL_FROM)
     last_err = None
     for _pref, host in mx_hosts[:3]:
         # Prefer IPv4: this server's IPv6 PTR is unusable and Gmail/Outlook

@@ -36,7 +36,7 @@ SESSION_TTL = 30 * 24 * 3600
 MAIL_FROM = "noreply@ttserd.duckdns.org"
 HELO_NAME = "ttserd.duckdns.org"
 
-# Email providers operated by mainland-China companies: not supported.
+# Email providers not supported for signup (blocked domains).
 BLOCKED_DOMAINS = {
     "qq.com", "foxmail.com", "vip.qq.com", "163.com", "126.com",
     "yeah.net", "188.com", "sina.com", "sina.cn", "sohu.com",
@@ -428,7 +428,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(400, {"error": "密码至少 8 位"})
         if username and not USERNAME_RE.match(username):
             return self.send_json(
-                400, {"error": "用户名需 2–20 个字符，可用中文、字母、数字和下划线"})
+                400, {"error": "用户名需 2–20 个字符，可用文字、字母、数字和下划线"})
         if not cap_ok():
             return self.send_json(507, {"error": "账户数据存储已满"})
         conn = db()

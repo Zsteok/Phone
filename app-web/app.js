@@ -56,7 +56,7 @@
       "downloadApp": "下載安卓 App", "enableNotify": "開啟瀏覽器通知",
       "statTotal": "保號卡", "statSoon": "即將到期", "statOverdue": "已逾期", "statNext": "最近截止",
       "addTitle": "添加一張卡", "editTitle": "編輯這張卡",
-      "fName": "卡名稱 *", "fNamePh": "例如：移動保號卡",
+      "fName": "卡名稱 *", "fNamePh": "例如：giffgaff 備用卡",
       "fPreset": "保號套餐預設", "fCarrier": "運營商",
       "fPhone": "手機號碼（可選，只存本地）",
       "fCycle": "保號週期（天）*", "fLast": "上次保號日期 *",

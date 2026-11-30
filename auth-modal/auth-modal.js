@@ -18,7 +18,7 @@
       login: "Sign in", signup: "Sign up",
       username: "Username (optional)", usernamePh: "Leave blank for a random one",
       passwordPh: "At least 8 characters", codePh: "6-digit code",
-      hint: "Email providers operated in mainland China (QQ, 163, 126, Sina, Aliyun, etc.) are not supported. Please use another email.",
+      hint: "Some email providers are not supported. Please use another email.",
       signedIn: "Signed in: ", ownerLine: "You are the site owner — you can use the web keep-number page.",
       goKeep: "Go to keep-number page", logout: "Sign out", close: "Close",
       fillEmail: "Please enter your email first",
@@ -37,7 +37,7 @@
       "err.sendFail": "Could not send the code email, please retry later or use another email",
       "err.rate": "Too many codes sent in an hour, please try later",
       "err.nameTaken": "That username is taken, please choose another",
-      "err.nameRule": "Username must be 2–20 characters: Chinese, letters, digits or underscore"
+      "err.nameRule": "Username must be 2–20 characters: letters, digits or underscore"
     },
     "zh-Hant": {
       title: "賬戶", tabLogin: "登錄", tabSignup: "註冊",
@@ -47,7 +47,7 @@
       login: "登錄", signup: "註冊",
       username: "用戶名（選填）", usernamePh: "不填則隨機生成",
       passwordPh: "至少 8 位", codePh: "6 位數字",
-      hint: "暫不支持中國大陸公司運營的郵箱（如 QQ、163、126、新浪、阿里雲等），請使用其他郵箱註冊。",
+      hint: "暫不支持部分郵箱服務商，請使用其他郵箱註冊。",
       signedIn: "已登錄：", ownerLine: "你是站長，可以使用網頁版保號。",
       goKeep: "前往保號頁面", logout: "登出", close: "關閉",
       fillEmail: "請先填郵箱",
@@ -66,7 +66,7 @@
       "err.sendFail": "驗證碼郵件發送失敗，請稍後再試或換個郵箱",
       "err.rate": "一小時內發送次數過多，請稍後再試",
       "err.nameTaken": "該用戶名已被占用，請換一個",
-      "err.nameRule": "用戶名需 2–20 個字符，可用中文、字母、數字和下劃線"
+      "err.nameRule": "用戶名需 2–20 個字符，可用文字、字母、數字和下劃線"
     },
     ja: {
       title: "アカウント", tabLogin: "ログイン", tabSignup: "新規登録",
@@ -76,7 +76,7 @@
       login: "ログイン", signup: "登録",
       username: "ユーザー名（任意）", usernamePh: "空欄なら自動生成",
       passwordPh: "8 文字以上", codePh: "6 桁のコード",
-      hint: "中国本土のメールサービス（QQ、163、126、Sina、Aliyun など）はご利用いただけません。他のメールアドレスをお使いください。",
+      hint: "一部のメールサービスはご利用いただけません。他のメールアドレスをお使いください。",
       signedIn: "ログイン中：", ownerLine: "サイト管理者です。ウェブ版の番号維持ページを利用できます。",
       goKeep: "番号維持ページへ", logout: "ログアウト", close: "閉じる",
       fillEmail: "まずメールアドレスを入力してください",
@@ -95,7 +95,7 @@
       "err.sendFail": "コードメールを送信できませんでした。後で再試行するか、別のメールアドレスをお使いください",
       "err.rate": "1 時間の送信回数が多すぎます。後でお試しください",
       "err.nameTaken": "そのユーザー名は使われています。別の名前をお試しください",
-      "err.nameRule": "ユーザー名は 2–20 文字で、中国語・英字・数字・アンダースコアが使えます"
+      "err.nameRule": "ユーザー名は 2–20 文字で、文字・英字・数字・アンダースコアが使えます"
     },
     es: {
       title: "Cuenta", tabLogin: "Iniciar sesión", tabSignup: "Registrarse",
@@ -105,7 +105,7 @@
       login: "Iniciar sesión", signup: "Registrarse",
       username: "Nombre de usuario (opcional)", usernamePh: "Déjalo vacío y se generará uno",
       passwordPh: "Al menos 8 caracteres", codePh: "Código de 6 dígitos",
-      hint: "No se admiten proveedores de correo de China continental (QQ, 163, 126, Sina, Aliyun, etc.). Usa otro correo.",
+      hint: "Algunos proveedores de correo no son compatibles. Usa otro correo.",
       signedIn: "Sesión iniciada: ", ownerLine: "Eres el propietario del sitio: puedes usar la página web de mantener número.",
       goKeep: "Ir a mantener número", logout: "Cerrar sesión", close: "Cerrar",
       fillEmail: "Introduce primero tu correo",
@@ -124,7 +124,7 @@
       "err.sendFail": "No se pudo enviar el correo con el código, inténtalo más tarde u usa otro correo",
       "err.rate": "Demasiados códigos en una hora, inténtalo más tarde",
       "err.nameTaken": "Ese nombre de usuario está ocupado, elige otro",
-      "err.nameRule": "El nombre de usuario debe tener 2–20 caracteres: chino, letras, dígitos o guion bajo"
+      "err.nameRule": "El nombre de usuario debe tener 2–20 caracteres: letras, dígitos o guion bajo"
     },
     fr: {
       title: "Compte", tabLogin: "Se connecter", tabSignup: "S'inscrire",
@@ -134,7 +134,7 @@
       login: "Se connecter", signup: "S'inscrire",
       username: "Nom d'utilisateur (facultatif)", usernamePh: "Laissez vide pour en générer un",
       passwordPh: "8 caractères minimum", codePh: "Code à 6 chiffres",
-      hint: "Les fournisseurs d'e-mail de Chine continentale (QQ, 163, 126, Sina, Aliyun, etc.) ne sont pas acceptés. Veuillez utiliser un autre e-mail.",
+      hint: "Certains fournisseurs d'e-mail ne sont pas acceptés. Veuillez utiliser un autre e-mail.",
       signedIn: "Connecté : ", ownerLine: "Vous êtes le propriétaire du site : vous pouvez utiliser la page web de conservation du numéro.",
       goKeep: "Aller à la page de conservation", logout: "Se déconnecter", close: "Fermer",
       fillEmail: "Saisissez d'abord votre e-mail",
@@ -153,7 +153,7 @@
       "err.sendFail": "Impossible d'envoyer l'e-mail du code, réessayez plus tard ou utilisez un autre e-mail",
       "err.rate": "Trop de codes envoyés en une heure, réessayez plus tard",
       "err.nameTaken": "Ce nom d'utilisateur est déjà pris, choisissez-en un autre",
-      "err.nameRule": "Le nom d'utilisateur doit comporter 2 à 20 caractères : chinois, lettres, chiffres ou tiret bas"
+      "err.nameRule": "Le nom d'utilisateur doit comporter 2 à 20 caractères : lettres, chiffres ou tiret bas"
     },
     de: {
       title: "Konto", tabLogin: "Anmelden", tabSignup: "Registrieren",
@@ -163,7 +163,7 @@
       login: "Anmelden", signup: "Registrieren",
       username: "Benutzername (optional)", usernamePh: "Leer lassen für einen zufälligen Namen",
       passwordPh: "Mindestens 8 Zeichen", codePh: "6-stelliger Code",
-      hint: "E-Mail-Anbieter aus Festlandchina (QQ, 163, 126, Sina, Aliyun usw.) werden nicht unterstützt. Bitte eine andere E-Mail verwenden.",
+      hint: "Einige E-Mail-Anbieter werden nicht unterstützt. Bitte eine andere E-Mail verwenden.",
       signedIn: "Angemeldet: ", ownerLine: "Du bist der Website-Betreiber und kannst die Web-Version der Nummer-Erinnerung nutzen.",
       goKeep: "Zur Nummer-Erinnerung", logout: "Abmelden", close: "Schließen",
       fillEmail: "Bitte zuerst die E-Mail eingeben",
@@ -182,7 +182,7 @@
       "err.sendFail": "Die Code-E-Mail konnte nicht gesendet werden, bitte später erneut versuchen oder eine andere E-Mail verwenden",
       "err.rate": "Zu viele Codes in einer Stunde, bitte später erneut versuchen",
       "err.nameTaken": "Dieser Benutzername ist vergeben, bitte einen anderen wählen",
-      "err.nameRule": "Benutzername: 2–20 Zeichen, Chinesisch, Buchstaben, Ziffern oder Unterstrich"
+      "err.nameRule": "Benutzername: 2–20 Zeichen, Buchstaben, Ziffern oder Unterstrich"
     }
   };
 
@@ -200,7 +200,7 @@
     "验证码邮件发送失败，请稍后再试或换个邮箱": "err.sendFail",
     "一小时内发送次数过多，请稍后再试": "err.rate",
     "该用户名已被占用，请换一个": "err.nameTaken",
-    "用户名需 2–20 个字符，可用中文、字母、数字和下划线": "err.nameRule"
+    "用户名需 2–20 个字符，可用文字、字母、数字和下划线": "err.nameRule"
   };
 
   var SUPPORTED = ["en", "zh-Hant", "ja", "es", "fr", "de"];

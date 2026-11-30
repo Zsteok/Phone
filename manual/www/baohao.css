@@ -488,3 +488,56 @@ input:focus, select:focus { outline: 2px solid var(--klein); outline-offset: 1px
 .custom-op-item button { margin-left: auto; }
 .empty { text-align: center; padding: 14px 0 4px; }
 .footer { text-align: center; padding: 26px 16px 42px; color: var(--ink-muted); position: relative; z-index: 1; }
+
+/* Phone-width top nav: tighten first, then wrap links to a second row */
+@media (max-width: 640px) {
+  .nav-pill {
+    column-gap: 6px;
+    padding: 6px 6px 6px 12px;
+  }
+  .brand {
+    font-size: 0.94rem;
+    min-height: 40px;
+  }
+  .nav-links a {
+    font-size: 0.86rem;
+    padding: 8px 9px;
+    min-height: 40px;
+  }
+  .theme-btn, .lang-btn {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 460px) {
+  .nav-pill {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 8px;
+    column-gap: 0;
+  }
+  .brand {
+    min-height: 38px;
+  }
+  .nav-links {
+    flex: 1 1 100%;
+    order: 3;
+    justify-content: space-evenly;
+    width: 100%;
+    margin-top: 4px;
+  }
+  .nav-links a {
+    min-height: 38px;
+    padding: 6px 8px;
+  }
+  .nav-tools {
+    justify-self: auto;
+  }
+  .theme-btn, .lang-btn {
+    width: 38px;
+    height: 38px;
+  }
+}

@@ -21,7 +21,14 @@
 - `app-web/` — 網頁與 App 共用的同一套前端（index.html / baohao.css / core.js / app.js）。core.js 是核心邏輯（預設表 + 日期計算），最初由 Pi 免費模型生成後經人工核對與修訂。
 - `manual/` — Android WebView 殼與手動構建腳本（無 Gradle，aapt2/javac/d8/apksigner）。
 - `deploy.sh` — VPS 部署腳本（先備份 /var/www/html 再替換）。
+- `ttserd-optimize.py` — TTSERD 的 Nginx 效能與首屏主題更新。
 - `research-github.md` — GitHub 同類項目調研（數據模型與提醒規則參考，未複製任何 GPL/AGPL 代碼）。
+
+## TTSERD 網站效能部署
+
+部署腳本啟用 HTTP/2 與靜態資源 gzip，為首頁帶數字版本參數的 CSS 和 JavaScript 設定 7 天快取。更新這三個資源時，請同步更新首頁連結的 `?v=`。CSP 以 SHA-256 允許首屏主題腳本，修改該內嵌腳本時也要更新 CSP 雜湊。三個 APK 統一回傳 `application/vnd.android.package-archive`。
+
+在 VPS 上可先執行 `python3 ttserd-optimize.py --check`。若仍是原始設定，再執行 `sudo python3 ttserd-optimize.py`。腳本只接受已核對的設定版本，備份會存到 `/var/backups/ttserd-nginx-*`。新設定通過 `nginx -t` 才會重載，失敗時會還原設定。
 
 ## 構建 App
 需要 JDK 17 + Android SDK build-tools 35：

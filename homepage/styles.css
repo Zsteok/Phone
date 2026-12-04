@@ -93,13 +93,26 @@ body {
 }
 
 .top {
+  --top-gap: calc(12px + var(--safe-t));
   position: sticky;
   top: 0;
   z-index: 30;
-  padding: calc(12px + var(--safe-t)) var(--page-gutter-right) 8px var(--page-gutter-left);
+  padding: var(--top-gap) var(--page-gutter-right) 8px var(--page-gutter-left);
   display: block;
   width: 100%;
   box-sizing: border-box;
+}
+.top::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--page-gutter-right) auto var(--page-gutter-left);
+  height: calc(var(--top-gap) + 3px);
+  background: linear-gradient(to bottom, var(--surface-strong), var(--surface));
+  -webkit-backdrop-filter: blur(18px) saturate(var(--sat));
+  backdrop-filter: blur(18px) saturate(var(--sat));
+  -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent);
+  mask-image: linear-gradient(to bottom, #000 65%, transparent);
+  pointer-events: none;
 }
 .nav-pill {
   display: grid;

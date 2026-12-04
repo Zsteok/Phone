@@ -1,0 +1,165 @@
+<!--
+  Design references (inspiration only; no code copied):
+  - https://github.com/voidl/me
+  - https://github.com/daqnal/personal-minisite-template
+  - https://github.com/dpawlikowski/liquid-glass
+  - https://github.com/waldbach/liquid-glass-css
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="TTSERD" />
+  <meta name="theme-color" content="#002FA7" />
+  <script>
+    /* Set the theme before first paint (no flash): saved manual choice
+       (light/dark) wins, otherwise follow the system. Default: auto. */
+    (function () {
+      try {
+        var m = localStorage.getItem("ttserd-theme");
+        if (m !== "light" && m !== "dark" && m !== "auto") m = "auto";
+        var dark = m === "dark" ||
+          (m === "auto" && window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        var h = document.documentElement;
+        h.setAttribute("data-theme", dark ? "dark" : "light");
+        h.setAttribute("data-theme-mode", m);
+        var tc = document.querySelector('meta[name="theme-color"]');
+        if (tc) tc.setAttribute("content", dark ? "#0b1020" : "#002FA7");
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    /* Paint the canvas in the theme color immediately, before the external
+       stylesheet arrives, so a saved dark theme never flashes light. */
+    html { background: #e8eef8; }
+    html[data-theme="dark"] { background: #0b1020; }
+  </style>
+  <title>TTSERD</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Yellowtail&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=47" />
+</head>
+<body>
+  <div class="mesh" aria-hidden="true"></div>
+  <div class="mesh mesh-2" aria-hidden="true"></div>
+
+  <header class="top">
+    <nav class="nav-pill glass" aria-label="Primary">
+      <a class="brand" href="/" id="brandHome">TTSERD</a>
+      <div class="nav-links">
+        <a href="#app" data-i18n="nav.app">App</a>
+        <a href="/keepnumber/" data-i18n="nav.baohao">保号</a>
+        <a href="#contact" data-i18n="nav.contact">Contact</a>
+      </div>
+      <div class="nav-tools">
+        <a class="theme-btn" id="accountLink" href="/account/" aria-label="Account" title="Account"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"></path></svg></a>
+        <button type="button" class="theme-btn" id="themeBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Theme: Auto (follow system)" title="Theme: Auto (follow system)">
+          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="M4.93 4.93l1.41 1.41"></path>
+            <path d="M17.66 17.66l1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="M6.34 17.66l-1.41 1.41"></path>
+            <path d="M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="theme-icon icon-auto" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"></path>
+          </svg>
+        </button>
+        <div class="lang" id="lang">
+        <button type="button" class="lang-btn" id="langBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
+          <svg class="globe" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M3 12h18"></path>
+            <path d="M12 3a14 14 0 0 1 0 18"></path>
+            <path d="M12 3a14 14 0 0 0 0 18"></path>
+          </svg>
+        </button>
+        </div>
+      </div>
+    </nav>
+    <ul class="lang-menu" id="langMenu" role="listbox" hidden>
+      <li role="option" data-lang="en" tabindex="0"><span class="flag" aria-hidden="true"><svg viewBox="0 0 60 40" width="20" height="14" focusable="false"><rect width="60" height="40" fill="#012169"/><path d="M0,0 60,40 M60,0 0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 60,40 M60,0 0,40" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v40 M0,20 h60" stroke="#fff" stroke-width="12"/><path d="M30,0 v40 M0,20 h60" stroke="#C8102E" stroke-width="6"/></svg></span> English</li>
+      <li role="option" data-lang="zh-Hant" tabindex="0"><span class="flag" aria-hidden="true"><svg viewBox="0 0 60 40" width="20" height="14" focusable="false"><rect width="60" height="40" fill="#FE0000"/><rect width="30" height="20" fill="#000095"/><g fill="#fff" transform="translate(15 10)"><circle r="3.2"/><rect x="-0.6" y="-8.2" width="1.2" height="3.4" rx="0.4" transform="rotate(0)"/><rect x="-0.6" y="-8.2" width="1.2" height="3.4" rx="0.4" transform="rotate(30)"/><rect x="-0.6" y="-8.2" width="1.2" height="3.4" rx="0.4" transform="rotate(60)"/><rect x="-0.6" y="-8.2" width="1.2" height="3.4" rx="0.4" transform="rotate(90)"/><rect x="-0.6" y="-8.2" width="1.2" height="3.4" rx="0.4" transform="rotate(120)"/><rect x="-0.6" y="-8.2" width="1.2" height="3.4" rx="0.4" transform="rotate(150)"/><rect x="-0.6" y="-8.2" width="1.2" height="3.4" rx="0.4" transform="rotate(180)"/><rect x="-0.6" y="-8.2" width="1.2" height="3.4" rx="0.4" transform="rotate(210)"/><rect x="-0.6" y="-8.2" width="1.2" height="3.4" rx="0.4" transform="rotate(240)"/><rect x="-0.6" y="-8.2" width="1.2" height="3.4" rx="0.4" transform="rotate(270)"/><rect x="-0.6" y="-8.2" width="1.2" height="3.4" rx="0.4" transform="rotate(300)"/><rect x="-0.6" y="-8.2" width="1.2" height="3.4" rx="0.4" transform="rotate(330)"/></g></svg></span> 繁體中文</li>
+      <li role="option" data-lang="ja" tabindex="0"><span class="flag" aria-hidden="true"><svg viewBox="0 0 60 40" width="20" height="14" focusable="false"><rect width="60" height="40" fill="#fff"/><circle cx="30" cy="20" r="9" fill="#BC002D"/></svg></span> 日本語</li>
+      <li role="option" data-lang="es" tabindex="0"><span class="flag" aria-hidden="true"><svg viewBox="0 0 60 40" width="20" height="14" focusable="false"><rect width="60" height="40" fill="#AA151B"/><rect y="10" width="60" height="20" fill="#F1BF00"/></svg></span> Español</li>
+      <li role="option" data-lang="fr" tabindex="0"><span class="flag" aria-hidden="true"><svg viewBox="0 0 60 40" width="20" height="14" focusable="false"><rect width="20" height="40" fill="#002395"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ED2939"/></svg></span> Français</li>
+      <li role="option" data-lang="de" tabindex="0"><span class="flag" aria-hidden="true"><svg viewBox="0 0 60 40" width="20" height="14" focusable="false"><rect width="60" height="13.34" fill="#000"/><rect y="13.34" width="60" height="13.33" fill="#DD0000"/><rect y="26.67" width="60" height="13.33" fill="#FFCE00"/></svg></span> Deutsch</li>
+    </ul>
+    <ul class="theme-menu" id="themeMenu" role="listbox" aria-label="Theme" hidden>
+      <li role="option" data-theme-pick="light" tabindex="0" aria-selected="false"><span class="theme-opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="M4.93 4.93l1.41 1.41"></path><path d="M17.66 17.66l1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="M6.34 17.66l-1.41 1.41"></path><path d="M19.07 4.93l-1.41 1.41"></path></svg></span><span data-i18n="theme.light">Light</span></li>
+      <li role="option" data-theme-pick="dark" tabindex="0" aria-selected="false"><span class="theme-opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></span><span data-i18n="theme.dark">Dark</span></li>
+      <li role="option" data-theme-pick="auto" tabindex="0" aria-selected="true"><span class="theme-opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"></path></svg></span><span data-i18n="theme.auto">Auto (follow system)</span></li>
+    </ul>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-stage">
+        <div class="wordmark" aria-hidden="true"><span class="wordmark-text" data-text="Ttserd">Ttserd</span></div>
+        <h1 class="visually-hidden">TTSERD</h1>
+        <p class="lede" data-i18n="hero.lede">Welcome to TTSERD</p>
+        <div class="hero-actions">
+          <a class="btn app-cta" href="#app" data-i18n="hero.app">App</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="app" class="section">
+      <div class="section-inner glass app-card">
+        <h2 data-i18n="app.title">App</h2>
+        <article class="app-item">
+          <div class="app-meta">
+            <h3 class="app-name" data-i18n="app.name">Acnzls</h3>
+            <p class="muted app-blurb" data-i18n="app.blurb">Acnzls — local encrypted notes. Minimum support Android 8+, allow install from unknown sources, then set a master password. All data stays on your phone</p>
+            <p class="muted app-req" data-i18n="app.req">Minimum support Android 8+ · about 4 MB</p>
+          </div>
+          <a class="btn primary app-dl" href="/downloads/acnzls.apk" download="acnzls.apk" data-i18n="app.download">Download APK</a>
+        </article>
+        <article class="app-item">
+          <div class="app-meta">
+            <h3 class="app-name" data-i18n="app2.name">SealNotes</h3>
+            <p class="muted app-blurb" data-i18n="app2.blurb">SealNotes — local encrypted notes. Minimum support Android 8+, allow install from unknown sources, then set a master password. All data stays on your phone</p>
+            <p class="muted app-req" data-i18n="app2.req">Minimum support Android 8+ · about 25 KB · zero permissions</p>
+          </div>
+          <a class="btn primary app-dl" href="/downloads/sealnotes.apk" download="sealnotes.apk" data-i18n="app.download">Download APK</a>
+        </article>
+        <article class="app-item">
+          <div class="app-meta">
+            <h3 class="app-name" data-i18n="app3.name">Ynpye</h3>
+            <p class="muted app-blurb" data-i18n="app3.blurb">Ynpye — SIM keep-number reminder. Track each card's keep-alive cycle and get reminded before the deadline. All data stays on your phone</p>
+            <p class="muted app-req" data-i18n="app3.req">Minimum support Android 8+ · about 80 KB · zero permissions</p>
+          </div>
+          <a class="btn primary app-dl" href="/downloads/ynpye.apk" download="ynpye.apk" data-i18n="app.download">Download APK</a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <section id="contact" class="footer-contact" aria-labelledby="contact-heading">
+      <h2 id="contact-heading" data-i18n="contact.title">Contact</h2>
+      <p data-i18n="contact.lead">Best way to reach me:</p>
+      <a class="tg-link" href="https://t.me/prtcue" target="_blank" rel="noopener" aria-label="Telegram @prtcue">
+        <svg class="tg-icon" viewBox="0 0 48 48" width="46" height="46" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="24" fill="#229ED9"/><path fill="#fff" d="M35.9 12.8c.4-1.4-.6-2.4-1.9-1.9L13.4 19.6c-1.2.5-1.1 1.9.1 2.3l5.3 1.7 2 6.3c.3.9 1.4 1.2 2.1.5l2.5-2.4 4.8 3.6c.9.6 2.1.2 2.4-.9l3.3-17.9zM20.6 22.7l9.9-6.2c.5-.3.9.2.5.5l-8.3 7.5-.3 3.6-1.8-5.4z"/></svg>
+        <span class="tg-name">@prtcue</span>
+      </a>
+    </section>
+    <p class="footer-copy"><span data-i18n="footer.copy">©</span> <span id="y"></span> TTSERD</p>
+  </footer>
+
+  <script src="script.js?v=38"></script>
+  <script src="/auth-modal.js?v=9" defer></script>
+</body>
+</html>

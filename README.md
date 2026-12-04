@@ -19,6 +19,7 @@
 
 ## 目錄
 - `app-web/` — 網頁與 App 共用的同一套前端（index.html / baohao.css / core.js / app.js）。core.js 是核心邏輯（預設表 + 日期計算），最初由 Pi 免費模型生成後經人工核對與修訂。
+- `homepage/` — TTSERD 首頁的 HTML 與 CSS。App 和頁尾分隔線與導覽列同寬；新增首頁模組請放在 `index.html` 的 `<main>` 裡，也就是頁尾分隔線的上方。
 - `manual/` — Android WebView 殼與手動構建腳本（無 Gradle，aapt2/javac/d8/apksigner）。
 - `deploy.sh` — VPS 部署腳本（先備份 /var/www/html 再替換）。
 - `ttserd-optimize.py` — TTSERD 的 Nginx 效能與首屏主題更新。
